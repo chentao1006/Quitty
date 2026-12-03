@@ -65,6 +65,9 @@
 "alert_feedback_title" = "報告を記録しました";
 "alert_feedback_msg" = "%@についての報告を記録しました。このMac上のQuittyの改善に使用されます。";
 "btn_ok" = "OK";
+"alert_remove_app_title" = "アプリをリストから削除しますか？";
+"alert_remove_app_msg" = "このアプリをリストから削除してもよろしいですか？";
+"btn_cancel" = "キャンセル";
 
 "panel_choose_app" = "アプリケーションを選択";
 "col_app" = "アプリケーション";

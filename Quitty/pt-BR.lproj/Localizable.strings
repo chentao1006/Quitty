@@ -65,6 +65,9 @@
 "alert_feedback_title" = "Relato Registrado";
 "alert_feedback_msg" = "Seu relato sobre %@ foi registrado e será usado para melhorar o Quitty neste Mac.";
 "btn_ok" = "OK";
+"alert_remove_app_title" = "Remover app da lista?";
+"alert_remove_app_msg" = "Tem certeza de que deseja remover este app da lista?";
+"btn_cancel" = "Cancelar";
 
 "panel_choose_app" = "Escolher Aplicativo";
 "col_app" = "Aplicativo";

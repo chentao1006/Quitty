@@ -307,6 +307,7 @@ struct AppListSettingsView: View {
     @ObservedObject var feedback: FeedbackEngine = .shared
     @State private var selection: String?
     @State private var searchText: String = ""
+    @State private var isRemoveConfirmationPresented = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -424,12 +425,7 @@ struct AppListSettingsView: View {
                                 .frame(height: 14)
                             
                             Button {
-                                if let sel = selection {
-                                    if let index = settings.excludedApps.firstIndex(of: sel) {
-                                        settings.excludedApps.remove(at: index)
-                                        selection = nil
-                                    }
-                                }
+                                isRemoveConfirmationPresented = true
                             } label: {
                                 Image(systemName: "minus")
                                     .frame(width: 32, height: 24)
@@ -456,6 +452,18 @@ struct AppListSettingsView: View {
             }
         }
         .padding()
+        .confirmationDialog(
+            settings.localizedString("alert_remove_app_title"),
+            isPresented: $isRemoveConfirmationPresented,
+            titleVisibility: .visible
+        ) {
+            Button(settings.localizedString("menu_remove_from_list"), role: .destructive) {
+                removeSelectedApp()
+            }
+            Button(settings.localizedString("btn_cancel"), role: .cancel) {}
+        } message: {
+            Text(settings.localizedString("alert_remove_app_msg"))
+        }
         .onChange(of: searchText) { _ in
             if let selection, !filteredAppIdentifiers.contains(selection) {
                 self.selection = nil
@@ -474,6 +482,13 @@ struct AppListSettingsView: View {
         return sortedApps.filter { identifier in
             matchesSearch(query: query, identifier: identifier)
         }
+    }
+
+    private func removeSelectedApp() {
+        guard let selection,
+              let index = settings.excludedApps.firstIndex(of: selection) else { return }
+        settings.excludedApps.remove(at: index)
+        self.selection = nil
     }
 
     private func matchesSearch(query: String, identifier: String) -> Bool {

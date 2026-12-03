@@ -27,6 +27,7 @@ xcodebuild -project "${PROJECT_ROOT}/Quitty.xcodeproj" \
            -configuration "Release" \
            -destination "platform=macOS,arch=arm64" \
            -derivedDataPath "${DERIVED_DATA_DIR}" \
+           -allowProvisioningUpdates \
            build > /dev/null
 
 if [ $? -eq 0 ]; then

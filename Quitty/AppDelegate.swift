@@ -529,7 +529,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let pathIndex = path.flatMap { list.firstIndex(of: $0) }
         
         if idIndex != nil || pathIndex != nil {
-            // Remove it
+            let alert = NSAlert()
+            alert.messageText = Settings.shared.localizedString("alert_remove_app_title")
+            alert.informativeText = Settings.shared.localizedString("alert_remove_app_msg")
+            alert.alertStyle = .warning
+            alert.addButton(withTitle: Settings.shared.localizedString("menu_remove_from_list"))
+            alert.addButton(withTitle: Settings.shared.localizedString("btn_cancel"))
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+
             list.removeAll { $0 == bundleID || (path != nil && $0 == path) }
         } else {
             // Add it (prefer bundleID)
@@ -625,9 +632,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Updates
 
     @objc func manualCheckForUpdates(_ sender: Any?) {
-        if Settings.shared.isAnalyticsEnabled {
-            Aptabase.shared.trackEvent("check_for_updates", with: ["automatic": "false"])
-        }
         updaterController.checkForUpdates(sender)
     }
 
@@ -637,18 +641,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Trigger a background check every 24 hours
         updateCheckTimer = Timer.scheduledTimer(withTimeInterval: 86400, repeats: true) { [weak self] _ in
             Settings.shared.log("Running automatic daily update check")
-            if Settings.shared.isAnalyticsEnabled {
-                Aptabase.shared.trackEvent("check_for_updates", with: ["automatic": "true"])
-            }
             self?.updaterController.updater.checkForUpdatesInBackground()
         }
         
         // Also do an initial check shortly after launch
         DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) { [weak self] in
             Settings.shared.log("Running initial background update check")
-            if Settings.shared.isAnalyticsEnabled {
-                Aptabase.shared.trackEvent("check_for_updates", with: ["automatic": "true"])
-            }
             self?.updaterController.updater.checkForUpdatesInBackground()
         }
     }

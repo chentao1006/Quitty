@@ -65,6 +65,9 @@
 "alert_feedback_title" = "已記錄回報";
 "alert_feedback_msg" = "已記錄關於 %@ 的回報，並將用於改善此 Mac 上的靜隱。";
 "btn_ok" = "好";
+"alert_remove_app_title" = "從列表移除 App？";
+"alert_remove_app_msg" = "確定要從列表中移除此 App 嗎？";
+"btn_cancel" = "取消";
 
 "panel_choose_app" = "選擇應用程式";
 "col_app" = "應用程式";

@@ -65,6 +65,9 @@
 "alert_feedback_title" = "신고가 기록됨";
 "alert_feedback_msg" = "%@에 대한 신고가 기록되었으며 이 Mac의 Quitty를 개선하는 데 사용됩니다.";
 "btn_ok" = "확인";
+"alert_remove_app_title" = "목록에서 앱을 제거할까요?";
+"alert_remove_app_msg" = "이 앱을 목록에서 제거하시겠습니까?";
+"btn_cancel" = "취소";
 
 "panel_choose_app" = "응용 프로그램 선택";
 "col_app" = "응용 프로그램";
