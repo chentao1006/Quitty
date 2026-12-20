@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://quitty.ct106.com/sitemap.xml
