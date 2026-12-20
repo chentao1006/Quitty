@@ -21,6 +21,7 @@
             <div class="nav-links">
                 <a href="#features" data-i18n="nav_features">特性</a>
                 <a href="#how-it-works" data-i18n="nav_how">原理</a>
+                <a id="nav-guides" class="nav-guides" href="/zh/guides/" data-i18n="nav_guides">使用指南</a>
                 <a href="https://github.com/chentao1006/quitty/releases" class="btn btn-primary" data-i18n="nav_download">立即下载</a>
                 <div class="nav-gh">
                     <a class="github-button" href="https://github.com/chentao1006/quitty" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-size="large" data-show-count="true" aria-label="Star chentao1006/quitty on GitHub">Star</a>
@@ -169,6 +170,7 @@
             zh: {
                 page_title: "静隐 - 开启清爽的 macOS 体验",
                 nav_logo_text: "静隐",
+                nav_guides: "使用指南",
                 nav_features: "特性",
                 nav_how: "原理",
                 nav_download: "立即下载",
@@ -200,6 +202,7 @@
             en: {
                 page_title: "Quitty - Keep your Mac clean and fast",
                 nav_logo_text: "Quitty",
+                nav_guides: "Guides",
                 nav_features: "Features",
                 nav_how: "Philosophy",
                 nav_download: "Download",
@@ -243,6 +246,7 @@
                 }
             });
             document.title = i18n[currentLang].page_title;
+            document.getElementById('nav-guides').href = currentLang === 'zh' ? '/zh/guides/' : '/en/guides/';
             document.getElementById('lang-toggle').innerText = currentLang === 'zh' ? 'EN' : '中文';
             document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
             // 切换免责声明

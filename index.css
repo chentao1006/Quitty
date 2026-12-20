@@ -502,3 +502,13 @@ a {
     opacity: 1;
     transform: translateY(0);
 }
+
+@media (max-width: 1000px) {
+    .navbar .nav-links a.nav-guides { display: inline-block; opacity: 1; white-space: nowrap; }
+}
+@media (max-width: 540px) {
+    .navbar .container { padding-inline: 1rem; gap: .6rem; }
+    .navbar .nav-links { gap: .7rem; }
+    .navbar .nav-links .btn { padding-inline: .8rem; white-space: nowrap; }
+    .navbar .nav-gh { display: none; }
+}
