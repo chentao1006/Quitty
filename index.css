@@ -512,3 +512,6 @@ a {
     .navbar .nav-links .btn { padding-inline: .8rem; white-space: nowrap; }
     .navbar .nav-gh { display: none; }
 }
+
+/* The language switch is a real link and must remain visible on narrow screens. */
+.navbar .nav-links a.btn-lang { display: inline-block; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
