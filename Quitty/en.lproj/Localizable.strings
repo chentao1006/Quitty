@@ -57,7 +57,9 @@
 
 "alert_perm_title" = "Accessibility Access Required";
 "alert_perm_msg" = "Quitty needs Accessibility access to detect when app windows are closed.\n\nPlease grant access in System Settings → Privacy & Security → Accessibility, then click on the Quitty app again.";
+"permission_override_steps" = "1. In System & App Protection Override, click + at the bottom left and add Quitty from Applications.\n2. When asked which apps Quitty can control, click “Override System Protections” at the bottom left.\n3. macOS requires you to acknowledge all 5 warnings to continue. Click OK to the right of each one, then click Allow at the bottom left.\n\nQuitty uses this permission only to check window status so it can quit apps according to your settings. We don’t use it for any other purpose.";
 "btn_open_settings" = "Open System Settings";
+"btn_done" = "Done";
 "btn_ignore" = "Ignore";
 
 "alert_hidden_title" = "Menu Bar Icon Hidden";

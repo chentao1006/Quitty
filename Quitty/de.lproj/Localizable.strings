@@ -57,7 +57,9 @@
 
 "alert_perm_title" = "Bedienungshilfen-Zugriff erforderlich";
 "alert_perm_msg" = "Quitty benötigt Zugriff auf die Bedienungshilfen, um geschlossene App-Fenster zu erkennen.\n\nErlaube den Zugriff unter Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen und klicke dann erneut auf Quitty.";
+"permission_override_steps" = "1. Klicke in den Einstellungen für System- und App-Schutz unten links auf + und füge Quitty aus „Programme“ hinzu.\n2. Klicke im Fenster zur Auswahl der steuerbaren Apps unten links auf die Option zum Aufheben des Systemschutzes.\n3. macOS verlangt die Bestätigung aller 5 Warnungen. Klicke jeweils rechts auf „OK“ und dann unten links auf „Erlauben“.\n\nQuitty prüft mit dieser Berechtigung den Fensterstatus, um Apps gemäß deinen Einstellungen automatisch zu beenden. Wir verwenden sie für keinen anderen Zweck.";
 "btn_open_settings" = "Systemeinstellungen öffnen";
+"btn_done" = "Fertig";
 "btn_ignore" = "Ignorieren";
 
 "alert_hidden_title" = "Menüleistensymbol ausgeblendet";

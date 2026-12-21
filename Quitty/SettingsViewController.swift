@@ -222,14 +222,11 @@ struct GeneralSettingsView: View {
 
                 if !settings.isAccessibilityAuthorized {
                     VStack(alignment: .leading, spacing: 8) {
-                        Button(settings.localizedString("btn_grant")) {
-                            if let delegate = NSApplication.shared.delegate as? AppDelegate {
-                                delegate.checkAccessibilityPermissions(silent: false)
-                                settings.objectWillChange.send()
-                            }
+                        Button(settings.localizedString("btn_open_settings")) {
+                            AppDelegate.openAccessibilitySettings()
                         }
 
-                        Text(settings.localizedString("permission_desc"))
+                        Text(settings.accessibilityGuidance)
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -310,6 +307,27 @@ struct AppListSettingsView: View {
     @State private var isRemoveConfirmationPresented = false
     
     var body: some View {
+        Group {
+            if #available(macOS 13.0, *) {
+                appListContent.confirmationDialog(
+                    settings.localizedString("alert_remove_app_title"),
+                    isPresented: $isRemoveConfirmationPresented,
+                    titleVisibility: .visible
+                ) {
+                    Button(settings.localizedString("menu_remove_from_list"), role: .destructive) {
+                        removeSelectedApp()
+                    }
+                    Button(settings.localizedString("btn_cancel"), role: .cancel) {}
+                } message: {
+                    Text(settings.localizedString("alert_remove_app_msg"))
+                }
+            } else {
+                appListContent
+            }
+        }
+    }
+
+    private var appListContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(settings.localizedString("section_apps"))
                 .font(.headline)
@@ -425,7 +443,11 @@ struct AppListSettingsView: View {
                                 .frame(height: 14)
                             
                             Button {
-                                isRemoveConfirmationPresented = true
+                                if #available(macOS 13.0, *) {
+                                    isRemoveConfirmationPresented = true
+                                } else {
+                                    confirmRemoveSelectedApp()
+                                }
                             } label: {
                                 Image(systemName: "minus")
                                     .frame(width: 32, height: 24)
@@ -452,18 +474,6 @@ struct AppListSettingsView: View {
             }
         }
         .padding()
-        .confirmationDialog(
-            settings.localizedString("alert_remove_app_title"),
-            isPresented: $isRemoveConfirmationPresented,
-            titleVisibility: .visible
-        ) {
-            Button(settings.localizedString("menu_remove_from_list"), role: .destructive) {
-                removeSelectedApp()
-            }
-            Button(settings.localizedString("btn_cancel"), role: .cancel) {}
-        } message: {
-            Text(settings.localizedString("alert_remove_app_msg"))
-        }
         .onChange(of: searchText) { _ in
             if let selection, !filteredAppIdentifiers.contains(selection) {
                 self.selection = nil
@@ -481,6 +491,21 @@ struct AppListSettingsView: View {
 
         return sortedApps.filter { identifier in
             matchesSearch(query: query, identifier: identifier)
+        }
+    }
+
+    private func confirmRemoveSelectedApp() {
+        guard selection != nil else { return }
+
+        let alert = NSAlert()
+        alert.messageText = settings.localizedString("alert_remove_app_title")
+        alert.informativeText = settings.localizedString("alert_remove_app_msg")
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: settings.localizedString("menu_remove_from_list"))
+        alert.addButton(withTitle: settings.localizedString("btn_cancel"))
+
+        if alert.runModal() == .alertFirstButtonReturn {
+            removeSelectedApp()
         }
     }
 

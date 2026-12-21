@@ -57,7 +57,9 @@
 
 "alert_perm_title" = "Acesso de Acessibilidade Necessário";
 "alert_perm_msg" = "O Quitty precisa de acesso de Acessibilidade para detectar quando as janelas dos apps são fechadas.\n\nConceda acesso em Ajustes do Sistema → Privacidade e Segurança → Acessibilidade e clique novamente no Quitty.";
+"permission_override_steps" = "1. Na seção de proteção do sistema e dos apps, clique em + no canto inferior esquerdo e adicione o Quitty da pasta Aplicativos.\n2. Na janela de seleção dos apps que o Quitty pode controlar, clique no canto inferior esquerdo para substituir as proteções do sistema.\n3. O macOS exige a confirmação dos 5 avisos para continuar. Clique em OK à direita de cada um e depois em Permitir no canto inferior esquerdo.\n\nO Quitty usa esta permissão para verificar o estado das janelas e encerrar apps automaticamente conforme seus ajustes. Não a usamos para nenhuma outra finalidade.";
 "btn_open_settings" = "Abrir Ajustes do Sistema";
+"btn_done" = "Concluído";
 "btn_ignore" = "Ignorar";
 
 "alert_hidden_title" = "Ícone da Barra de Menus Oculto";

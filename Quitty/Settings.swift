@@ -411,6 +411,13 @@ class Settings: ObservableObject {
         }
     }
 
+    var accessibilityGuidance: String {
+        if #available(macOS 27.3, *) {
+            return localizedString("permission_override_steps")
+        }
+        return localizedString("alert_perm_msg")
+    }
+
     var isAccessibilityAuthorized: Bool {
         AXIsProcessTrusted()
     }

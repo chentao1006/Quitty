@@ -196,20 +196,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
 
-        // Check accessibility permissions and start watching
-        // At login, the accessibility system might take a few seconds to load.
-        // We retry after a short delay if it initially fails.
-        if checkAccessibilityPermissions(silent: true) {
+        if isAuthorized {
             startWatcher()
         } else {
-            Settings.shared.log("Initial accessibility check failed. Retrying in 5s (system startup delay?)...")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { [weak self] in
-                if self?.checkAccessibilityPermissions(silent: true) == true {
-                    Settings.shared.log("Retry success: permissions found!")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+                if AXIsProcessTrusted() {
                     self?.startWatcher()
-                } else if !settings.launchHidden {
-                    // Only prompt if we still fail AND we're supposed to show UI
-                    self?.checkAccessibilityPermissions(silent: false)
+                    Settings.shared.objectWillChange.send()
                 }
             }
         }
@@ -266,37 +259,53 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             startWatcher()
         }
         
-        // Auto-trigger permission prompt if not authorized and window is visible
-        if !authorized && settingsWindowController?.window?.isVisible == true {
-            Settings.shared.log("App active but unauthorized. Triggering prompt...")
-            checkAccessibilityPermissions(silent: false)
-        }
-        
-        // Refresh settings UI to reflect permission changes
         Settings.shared.objectWillChange.send()
     }
 
     // MARK: - Accessibility Permissions
-    private var isShowingPermissionAlert = false
+    private var requestedAccessibility = false
 
-    @objc @discardableResult
-    func checkAccessibilityPermissions() -> Bool {
-        return checkAccessibilityPermissions(silent: false)
+    private func requestAccessibility(in window: NSWindow) {
+        guard !requestedAccessibility, !AXIsProcessTrusted() else { return }
+        requestedAccessibility = true
+        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+        AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+
+        // The system request is asynchronous and may not display a dialog.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak window] in
+            guard let window, window.isKeyWindow, window.attachedSheet == nil,
+                  !AXIsProcessTrusted() else { return }
+            let settings = Settings.shared
+            let alert = NSAlert()
+            alert.messageText = settings.localizedString("alert_perm_title")
+            alert.informativeText = settings.accessibilityGuidance
+            let primary = alert.addButton(withTitle: settings.localizedString("btn_open_settings"))
+            alert.addButton(withTitle: settings.localizedString("btn_ignore"))
+            alert.beginSheetModal(for: window) { _ in
+                Settings.shared.objectWillChange.send()
+            }
+            // Intercept the first click so NSAlert keeps the instructions visible.
+            primary.target = NSApp.delegate
+            primary.action = #selector(AppDelegate.openSettingsFromGuide(_:))
+        }
     }
 
-    @discardableResult
-    func checkAccessibilityPermissions(silent: Bool = false) -> Bool {
-        let trusted = AXIsProcessTrusted()
-        if !trusted {
-            if !silent {
-                // Prompt systemic dialog only. macOS shows its own window, 
-                // so we don't need a redundant NSAlert.
-                let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeRetainedValue() as NSString: true]
-                AXIsProcessTrustedWithOptions(options)
-            }
-            return false
+    @objc private func openSettingsFromGuide(_ button: NSButton) {
+        button.title = Settings.shared.localizedString("btn_done")
+        button.action = #selector(finishAccessibilityGuide(_:))
+        Self.openAccessibilitySettings()
+    }
+
+    @objc private func finishAccessibilityGuide(_ button: NSButton) {
+        guard let sheet = button.window else { return }
+        sheet.sheetParent?.endSheet(sheet, returnCode: .alertFirstButtonReturn)
+    }
+
+    static func openAccessibilitySettings() {
+        let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
+        if !NSWorkspace.shared.open(url) {
+            NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
         }
-        return true
     }
 
     // MARK: - Menu Bar
@@ -554,11 +563,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         settingsWindowController?.showWindow(self)
         
-        // If not authorized, trigger the system prompt after a short delay
-        // to ensure it appears ON TOP of our setting window.
-        if !AXIsProcessTrusted() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                self.checkAccessibilityPermissions(silent: false)
+        if let window = settingsWindowController?.window {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                if window.isVisible { self?.requestAccessibility(in: window) }
             }
         }
     }
