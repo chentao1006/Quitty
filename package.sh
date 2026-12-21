@@ -46,6 +46,32 @@ fi
 
 set -e
 
+# The client can time out after Apple has already received the upload.
+notarize() (
+    set -o pipefail
+    local log id attempt
+    local auth=(--apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$TEAM_ID")
+    log=$(mktemp)
+    trap 'rm -f "$log"' EXIT
+    if xcrun notarytool submit "$1" "${auth[@]}" --wait 2>&1 | tee "$log"; then
+        grep -Eq 'status: Accepted' "$log" && return 0
+    fi
+    id=$(awk '$1 == "id:" {print $2; exit}' "$log")
+    if [[ -z "$id" ]] || grep -Eq 'status: (Invalid|Rejected)' "$log"; then
+        echo "❌ Notarization failed for $1" >&2
+        return 1
+    fi
+    for attempt in 1 2 3; do
+        echo "Checking existing submission $id ($attempt/3)..."
+        if xcrun notarytool wait "$id" "${auth[@]}" --timeout 3m 2>&1 | tee "$log"; then
+            grep -Eq 'status: Accepted' "$log" && return 0
+        fi
+        if grep -Eq 'status: (Invalid|Rejected)' "$log"; then break; fi
+    done
+    echo "❌ Could not confirm notarization of $1 (submission $id)." >&2
+    return 1
+)
+
 echo "🚀 Starting packaging process..."
 
 # 1. Clean and Create result directory
@@ -85,11 +111,7 @@ if [ -n "$APPLE_ID" ] && [ -n "$APPLE_PASSWORD" ]; then
     rm -f "${RESULT_DIR}/Quitty_app.zip"
     /usr/bin/ditto -c -k --keepParent "${EXPORTED_APP}" "${RESULT_DIR}/Quitty_app.zip"
     
-    xcrun notarytool submit "${RESULT_DIR}/Quitty_app.zip" \
-        --apple-id "${APPLE_ID}" \
-        --password "${APPLE_PASSWORD}" \
-        --team-id "${TEAM_ID}" \
-        --wait
+    notarize "${RESULT_DIR}/Quitty_app.zip"
     
     echo "🖋️ Stapling notarization ticket to the .app..."
     xcrun stapler staple "${EXPORTED_APP}"
@@ -112,11 +134,7 @@ rm -rf "${TMP_DMG_DIR}"
 if [ -n "$APPLE_ID" ] && [ -n "$APPLE_PASSWORD" ]; then
     echo "🔐 Submitting for notarization..."
     # Using notarytool (modern way)
-    xcrun notarytool submit "${DMG_PATH}" \
-        --apple-id "${APPLE_ID}" \
-        --password "${APPLE_PASSWORD}" \
-        --team-id "${TEAM_ID}" \
-        --wait
+    notarize "${DMG_PATH}"
 
     echo "🖋️ Stapling notarization ticket..."
     xcrun stapler staple "${DMG_PATH}"

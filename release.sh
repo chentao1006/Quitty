@@ -45,15 +45,15 @@ if [ "$SKIP_BUILD" = "true" ]; then
     NEW_BUILD="$CURRENT_BUILD"
     echo "⏩ Skipping build step. Using current version $NEW_VERSION (Build $NEW_BUILD)."
 else
-    # When building, we need a new version (prompt if not provided)
     if [ -z "$NEW_VERSION_ARG" ]; then
-        read -p "Enter NEW Version (Current: $CURRENT_VERSION): " NEW_VERSION
+        read -r -p "Version (Enter to keep $CURRENT_VERSION): " NEW_VERSION || exit 1
+        NEW_VERSION="${NEW_VERSION:-$CURRENT_VERSION}"
     else
         NEW_VERSION="$NEW_VERSION_ARG"
     fi
 
     if [ -z "$NEW_VERSION" ]; then
-        echo "❌ Error: New version cannot be empty."
+        echo "❌ Error: Could not determine the current version."
         exit 1
     fi
 
@@ -72,7 +72,7 @@ else
 
     # 2. Run Local Build
     chmod +x package.sh
-    ./package.sh "$NEW_VERSION"
+    ./package.sh "$NEW_VERSION" || exit $?
 
     if [ ! -f "${RESULT_DIR}/Quitty.dmg" ]; then
         echo "❌ Local Build Failed: Quitty.dmg not found in ${RESULT_DIR}"

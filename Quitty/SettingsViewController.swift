@@ -533,16 +533,13 @@ struct AppListSettingsView: View {
         let menu = Menu {
             let apps = runningApps
             if !apps.isEmpty {
-                if #available(macOS 12.0, *) {
-                    Section(settings.localizedString("running_apps")) {
-                        runningAppsList(apps: apps, proxy: proxy)
-                    }
-                } else {
-                    runningAppsList(apps: apps, proxy: proxy)
-                    Divider()
-                }
+                // Keep the menu on ViewBuilder. The SDK 27 content builder can
+                // embed macOS 26-only TupleContent in Monterey's view metadata.
+                Text(settings.localizedString("running_apps"))
+                runningAppsList(apps: apps, proxy: proxy)
+                Divider()
             }
-            
+
             Button(settings.localizedString("btn_browse")) {
                 addApp(proxy: proxy)
             }
@@ -554,15 +551,7 @@ struct AppListSettingsView: View {
         .menuStyle(.borderlessButton)
         .frame(width: 32, height: 24)
         
-        #if os(macOS)
-        if #available(macOS 12.0, *) {
-            menu.menuIndicator(.hidden)
-        } else {
-            menu
-        }
-        #else
-        menu
-        #endif
+        menu.menuIndicator(.hidden)
     }
     
     @ViewBuilder

@@ -264,30 +264,43 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: - Accessibility Permissions
     private var requestedAccessibility = false
+    private var presentedAccessibilityGuide = false
 
     private func requestAccessibility(in window: NSWindow) {
-        guard !requestedAccessibility, !AXIsProcessTrusted() else { return }
-        requestedAccessibility = true
-        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
-
-        // The system request is asynchronous and may not display a dialog.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak window] in
-            guard let window, window.isKeyWindow, window.attachedSheet == nil,
-                  !AXIsProcessTrusted() else { return }
-            let settings = Settings.shared
-            let alert = NSAlert()
-            alert.messageText = settings.localizedString("alert_perm_title")
-            alert.informativeText = settings.accessibilityGuidance
-            let primary = alert.addButton(withTitle: settings.localizedString("btn_open_settings"))
-            alert.addButton(withTitle: settings.localizedString("btn_ignore"))
-            alert.beginSheetModal(for: window) { _ in
-                Settings.shared.objectWillChange.send()
-            }
-            // Intercept the first click so NSAlert keeps the instructions visible.
-            primary.target = NSApp.delegate
-            primary.action = #selector(AppDelegate.openSettingsFromGuide(_:))
+        guard !AXIsProcessTrusted() else { return }
+        if !requestedAccessibility {
+            requestedAccessibility = true
+            let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+            AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
         }
+
+        if #available(macOS 27.3, *) {
+            presentAccessibilityGuide(in: window)
+        } else {
+            // Give older systems time to present the native prompt.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self, weak window] in
+                guard let window else { return }
+                self?.presentAccessibilityGuide(in: window)
+            }
+        }
+    }
+
+    private func presentAccessibilityGuide(in window: NSWindow) {
+        // A visible settings window can lose focus while the system handles the request.
+        guard window.isVisible, !presentedAccessibilityGuide, !AXIsProcessTrusted() else { return }
+        presentedAccessibilityGuide = true
+        let settings = Settings.shared
+        let alert = NSAlert()
+        alert.messageText = settings.localizedString("alert_perm_title")
+        alert.informativeText = settings.accessibilityGuidance
+        let primary = alert.addButton(withTitle: settings.localizedString("btn_open_settings"))
+        alert.addButton(withTitle: settings.localizedString("btn_ignore"))
+        alert.beginSheetModal(for: window) { _ in
+            Settings.shared.objectWillChange.send()
+        }
+        // Intercept the first click so NSAlert keeps the instructions visible.
+        primary.target = self
+        primary.action = #selector(AppDelegate.openSettingsFromGuide(_:))
     }
 
     @objc private func openSettingsFromGuide(_ button: NSButton) {
@@ -561,13 +574,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if settingsWindowController == nil {
             settingsWindowController = SettingsWindowController()
         }
-        settingsWindowController?.showWindow(self)
-        
-        if let window = settingsWindowController?.window {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                if window.isVisible { self?.requestAccessibility(in: window) }
-            }
+        guard let window = settingsWindowController?.window else { return }
+        if !window.isVisible {
+            presentedAccessibilityGuide = false
         }
+        settingsWindowController?.showWindow(self)
+        requestAccessibility(in: window)
     }
 
     func hideMenuBarIcon() {
