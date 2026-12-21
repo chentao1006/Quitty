@@ -108,11 +108,17 @@ private struct LogTextView: NSViewRepresentable {
     }
 }
 
+// Monterey can crash resolving nested opaque Body metadata while TabView
+// enumerates its children. Keep the root and each tab's Body concrete.
 struct SettingsView: View {
     @ObservedObject var settings: Settings
     @State private var selectedTab: Int = 0
     
-    var body: some View {
+    var body: AnyView {
+        AnyView(content)
+    }
+
+    private var content: some View {
         TabView(selection: $selectedTab) {
             GeneralSettingsView(settings: settings)
                 .tabItem {
@@ -154,15 +160,11 @@ struct SettingsView: View {
 struct GeneralSettingsView: View {
     @ObservedObject var settings: Settings
     
-    var body: some View {
-        #if os(macOS)
+    var body: AnyView {
         if #available(macOS 13.0, *) {
-            generalFormBody
-            .formStyle(.grouped)
-        } else {
-            generalFormBody
+            return AnyView(generalFormBody.formStyle(.grouped))
         }
-        #endif
+        return AnyView(generalFormBody)
     }
 
     private var generalFormBody: some View {
@@ -245,7 +247,11 @@ struct GeneralSettingsView: View {
 struct AboutSettingsView: View {
     @ObservedObject var settings: Settings
     
-    var body: some View {
+    var body: AnyView {
+        AnyView(content)
+    }
+
+    private var content: some View {
         VStack(spacing: 20) {
             Spacer()
             
@@ -306,25 +312,22 @@ struct AppListSettingsView: View {
     @State private var searchText: String = ""
     @State private var isRemoveConfirmationPresented = false
     
-    var body: some View {
-        Group {
-            if #available(macOS 13.0, *) {
-                appListContent.confirmationDialog(
-                    settings.localizedString("alert_remove_app_title"),
-                    isPresented: $isRemoveConfirmationPresented,
-                    titleVisibility: .visible
-                ) {
-                    Button(settings.localizedString("menu_remove_from_list"), role: .destructive) {
-                        removeSelectedApp()
-                    }
-                    Button(settings.localizedString("btn_cancel"), role: .cancel) {}
-                } message: {
-                    Text(settings.localizedString("alert_remove_app_msg"))
+    var body: AnyView {
+        if #available(macOS 13.0, *) {
+            return AnyView(appListContent.confirmationDialog(
+                settings.localizedString("alert_remove_app_title"),
+                isPresented: $isRemoveConfirmationPresented,
+                titleVisibility: .visible
+            ) {
+                Button(settings.localizedString("menu_remove_from_list"), role: .destructive) {
+                    removeSelectedApp()
                 }
-            } else {
-                appListContent
-            }
+                Button(settings.localizedString("btn_cancel"), role: .cancel) {}
+            } message: {
+                Text(settings.localizedString("alert_remove_app_msg"))
+            })
         }
+        return AnyView(appListContent)
     }
 
     private var appListContent: some View {
@@ -693,7 +696,11 @@ struct AppListRow: View {
 struct DataSettingsView: View {
     @ObservedObject var settings: Settings
     
-    var body: some View {
+    var body: AnyView {
+        AnyView(content)
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
             logsPane
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -837,7 +844,11 @@ struct HistorySettingsView: View {
         return f
     }()
     
-    var body: some View {
+    var body: AnyView {
+        AnyView(content)
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(settings.localizedString("section_history"))

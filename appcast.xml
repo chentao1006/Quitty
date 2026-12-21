@@ -3,6 +3,14 @@
     <channel>
         <title>Quitty</title>
         <item>
+            <title>1.1.24</title>
+            <pubDate>Mon, 21 Dec 2026 21:29:28 +0800</pubDate>
+            <sparkle:version>54</sparkle:version>
+            <sparkle:shortVersionString>1.1.24</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/chentao1006/quitty/releases/download/v1.1.24/Quitty.dmg" length="4083639" type="application/octet-stream" sparkle:edSignature="DE60K0U5Cjuqg2Rmj6W6qgRx8HNcMLiGNjgzbtdJOadBcuKj7EzaKaATcuwroyYDXJZfE7Fn22ZzzHgM7tu5DQ=="/>
+        </item>
+        <item>
             <title>1.1.23</title>
             <pubDate>Mon, 21 Dec 2026 21:15:27 +0800</pubDate>
             <sparkle:version>53</sparkle:version>
@@ -17,14 +25,6 @@
             <sparkle:shortVersionString>1.1.22</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
             <enclosure url="https://github.com/chentao1006/quitty/releases/download/v1.1.22/Quitty.dmg" length="4076864" type="application/octet-stream" sparkle:edSignature="7dEC5mCVTntPLOXv0KrzH310slCmONcFIn0Bx3BvUlNUev9f85t/jDi8oZ2ANXXbvLnynZlhXaDaR2zy9KLDDw=="/>
-        </item>
-        <item>
-            <title>1.1.21</title>
-            <pubDate>Sun, 01 Nov 2026 16:27:06 +0800</pubDate>
-            <sparkle:version>51</sparkle:version>
-            <sparkle:shortVersionString>1.1.21</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/chentao1006/quitty/releases/download/v1.1.21/Quitty.dmg" length="4074565" type="application/octet-stream" sparkle:edSignature="OZRl26hS6bz1eETmB2DBmRI+GQJf5vE2xVL9nM5yF0iZ88T0Q8HPAHbGL2/4jYsJotsBqCXoOHE2xkbIt8oMBw=="/>
         </item>
         <item>
             <title>1.1.19</title>
