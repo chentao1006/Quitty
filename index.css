@@ -526,3 +526,15 @@ a {
 }
 .navbar .nav-links .language-menu a { display: block; opacity: 1; padding: .35rem .6rem; border-radius: .3rem; white-space: nowrap; }
 .navbar .nav-links .language-menu a[aria-current], .navbar .nav-links .language-menu a:hover { background: var(--glass); }
+
+@media(max-width: 440px){
+    .navbar .container{height:auto;min-height:72px;padding-block:.45rem;gap:.4rem;}
+    .navbar .nav-links{justify-content:flex-end;flex-wrap:wrap;gap:.2rem .45rem;min-width:0;}
+    .navbar .nav-links .btn{padding-inline:.5rem;font-size:.85rem;}
+}
+@media(max-width: 440px){
+    .hero .container,.how-it-works .content-wrapper{grid-template-columns:minmax(0,1fr);padding-inline:1rem}
+    .hero h1{font-size:clamp(2rem,10vw,2.8rem);overflow-wrap:anywhere}
+    .app-mockup{width:min(100%,17rem);height:auto;aspect-ratio:1}
+    .app-mockup .main-icon{width:60%;height:auto}
+}
