@@ -2,6 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://quitty.ct106.com/en/</loc></url>
   <url><loc>https://quitty.ct106.com/</loc></url>
+  <url><loc>https://quitty.ct106.com/pt-br/</loc></url>
+  <url><loc>https://quitty.ct106.com/es/</loc></url>
+  <url><loc>https://quitty.ct106.com/fr/</loc></url>
+  <url><loc>https://quitty.ct106.com/de/</loc></url>
+  <url><loc>https://quitty.ct106.com/ko/</loc></url>
+  <url><loc>https://quitty.ct106.com/ja/</loc></url>
+  <url><loc>https://quitty.ct106.com/zh-hant/</loc></url>
   <url><loc>https://quitty.ct106.com/en/guides/</loc></url>
   <url><loc>https://quitty.ct106.com/en/quit-on-last-window/</loc></url>
   <url><loc>https://quitty.ct106.com/en/keep-apps-running/</loc></url>

@@ -9,6 +9,13 @@
     <link rel="canonical" href="https://quitty.ct106.com/en/">
     <link rel="alternate" hreflang="en" href="https://quitty.ct106.com/en/">
     <link rel="alternate" hreflang="zh-Hans" href="https://quitty.ct106.com/">
+    <link rel="alternate" hreflang="zh-Hant" href="https://quitty.ct106.com/zh-hant/">
+    <link rel="alternate" hreflang="ja" href="https://quitty.ct106.com/ja/">
+    <link rel="alternate" hreflang="ko" href="https://quitty.ct106.com/ko/">
+    <link rel="alternate" hreflang="de" href="https://quitty.ct106.com/de/">
+    <link rel="alternate" hreflang="fr" href="https://quitty.ct106.com/fr/">
+    <link rel="alternate" hreflang="es" href="https://quitty.ct106.com/es/">
+    <link rel="alternate" hreflang="pt-BR" href="https://quitty.ct106.com/pt-br/">
     <link rel="alternate" hreflang="x-default" href="https://quitty.ct106.com/">
     <meta property="og:url" content="https://quitty.ct106.com/en/">
     <meta property="og:title" content="Quitty - Keep your Mac clean and fast">
@@ -24,7 +31,7 @@
     <nav class="navbar">
         <div class="container">
             <div class="logo">
-                <img src="/icon_1024.png" alt="Quitty Logo">
+                <img src="/icon_1024.png" alt="Quitty">
                 <span>Quitty</span>
             </div>
             <div class="nav-links">
@@ -35,7 +42,7 @@
                 <div class="nav-gh">
                     <a class="github-button" href="https://github.com/chentao1006/quitty" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-size="large" data-show-count="true" aria-label="Star chentao1006/quitty on GitHub">Star</a>
                 </div>
-                <a id="lang-toggle" class="btn-lang" href="/zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a>
+                <details class="language-menu"><summary class="btn-lang" aria-label="Language: English">EN</summary><nav aria-label="Language"><a href="/en/" lang="en" hreflang="en" data-choice="en" aria-current="page">English</a><a href="/zh/" lang="zh-Hans" hreflang="zh-Hans" data-choice="zh">简体中文</a><a href="/zh-hant/" lang="zh-Hant" hreflang="zh-Hant" data-choice="zh-hant">繁體中文</a><a href="/ja/" lang="ja" hreflang="ja" data-choice="ja">日本語</a><a href="/ko/" lang="ko" hreflang="ko" data-choice="ko">한국어</a><a href="/de/" lang="de" hreflang="de" data-choice="de">Deutsch</a><a href="/fr/" lang="fr" hreflang="fr" data-choice="fr">Français</a><a href="/es/" lang="es" hreflang="es" data-choice="es">Español</a><a href="/pt-br/" lang="pt-BR" hreflang="pt-BR" data-choice="pt-br">Português (Brasil)</a></nav></details>
             </div>
         </div>
     </nav>
@@ -51,14 +58,14 @@
                     <a href="#features" class="btn btn-large btn-secondary">Learn More</a>
                         <div style="margin-top: 16px;">
                             <a href="https://github.com/chentao1006/quitty/releases/latest" target="_blank">
-                                <img src="https://img.shields.io/badge/Quitty-Latest%20release-blue?style=for-the-badge&logo=apple" alt="下载 静隐" />
+                                <img src="https://img.shields.io/badge/Quitty-Latest%20release-blue?style=for-the-badge&logo=apple" alt="Download · Latest release" />
                             </a>
                         </div>
                 </div>
             </div>
             <div class="hero-image">
                 <div class="app-mockup">
-                    <img src="/icon_1024.png" alt="Quitty App Icon" class="main-icon">
+                    <img src="/icon_1024.png" alt="Quitty" class="main-icon">
                     <div class="glass-plate"></div>
                 </div>
             </div>
@@ -75,7 +82,7 @@
                 <div class="feature-card">
                     <div class="icon">🚀</div>
                     <h3>Auto-Termination</h3>
-                    <p>Quits applications as soon as the last window is closed. No more manual CMD+Q.</p>
+                    <p>Quits selected apps after the last window closes and the rule checks pass, without pressing ⌘Q.</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">🛡️</div>
@@ -85,7 +92,7 @@
                 <div class="feature-card">
                     <div class="icon">⚡</div>
                     <h3>Tahoe Ready</h3>
-                    <p>Built using raw Accessibility APIs for maximum speed and compatibility with macOS 16.</p>
+                    <p>Uses macOS Accessibility APIs to watch window state, including on macOS Tahoe.</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">🔄</div>
@@ -145,9 +152,7 @@
             }
         </style>
         <div class="container">
-                        <div id="disclaimer-en">
-                <strong>Notes:</strong> Due to macOS security mechanisms and the fact that each app may use its own window management and technical implementation, Quitty cannot guarantee to fully quit every application in all scenarios. We always follow a conservative principle to avoid quitting apps that are still in use, but 100% accuracy cannot be guaranteed. If you encounter apps that cannot be quit or are quit incorrectly, please submit an issue (<a href="https://github.com/chentao1006/quitty/issues" target="_blank">submit here</a>) and I will try to investigate when possible. Thank you for your understanding and support!
-            </div>
+            <p><strong>Note:</strong> macOS permissions and the way individual apps manage their windows can prevent automatic quitting. Report unexpected behavior on GitHub. <a href="https://github.com/chentao1006/quitty/issues">Report an issue</a></p>
         </div>
     </section>
     <footer class="footer">
@@ -155,7 +160,7 @@
         <div class="container">
             <div class="footer-top">
                 <div class="footer-brand">
-                    <img src="/icon_1024.png" alt="Quitty Logo">
+                    <img src="/icon_1024.png" alt="Quitty">
                     <h3>Quitty</h3>
                 </div>
                 <p>Open-source, transparent, and efficient macOS utility.</p>
@@ -172,6 +177,13 @@
     </footer>
 
     <script>
+        document.querySelectorAll(".language-menu a[data-choice]").forEach((link) => {
+            link.addEventListener("click", (event) => {
+                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                try { localStorage.setItem("lang", link.dataset.choice); } catch {}
+            });
+        });
+
         // Intersection Observer for scroll animations
         const observerOptions = {
             threshold: 0.1,

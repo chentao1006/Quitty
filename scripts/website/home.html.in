@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- HOME_METADATA -->
+    <!-- HOME_LEGACY_ROUTING -->
     <link rel="stylesheet" href="/index.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- HOME_LEGACY_ROUTING -->
     <script async defer src="https://buttons.github.io/buttons.js"></script>
 </head>
 <body>
@@ -137,12 +137,7 @@
             }
         </style>
         <div class="container">
-            <div id="disclaimer-zh">
-                <strong>注意事项：</strong>由于 macOS 的安全机制限制，以及各个应用可能采用了不同的窗口管理和技术实现，Quitty（静隐）无法保证对所有应用都能完全实现自动退出功能。我们始终遵循保守原则，尽量避免误退出正在使用的应用，但仍无法做到 100% 避免误操作。如遇到无法退出或误退出的情况，欢迎提交 issue（<a href="https://github.com/chentao1006/quitty/issues" target="_blank">点击这里提交</a>），我会在有空时尽力修复。感谢您的理解与支持！
-            </div>
-            <div id="disclaimer-en" style="display:none">
-                <strong>Notes:</strong> Due to macOS security mechanisms and the fact that each app may use its own window management and technical implementation, Quitty cannot guarantee to fully quit every application in all scenarios. We always follow a conservative principle to avoid quitting apps that are still in use, but 100% accuracy cannot be guaranteed. If you encounter apps that cannot be quit or are quit incorrectly, please submit an issue (<a href="https://github.com/chentao1006/quitty/issues" target="_blank">submit here</a>) and I will try to investigate when possible. Thank you for your understanding and support!
-            </div>
+            <!-- HOME_NOTE -->
         </div>
     </section>
     <footer class="footer">
@@ -167,6 +162,13 @@
     </footer>
 
     <script>
+        document.querySelectorAll(".language-menu a[data-choice]").forEach((link) => {
+            link.addEventListener("click", (event) => {
+                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                try { localStorage.setItem("lang", link.dataset.choice); } catch {}
+            });
+        });
+
         // Intersection Observer for scroll animations
         const observerOptions = {
             threshold: 0.1,
