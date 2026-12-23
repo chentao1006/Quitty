@@ -18,7 +18,9 @@ import Aptabase
 // Interceptor for Aptabase network requests to log them in the UI
 class AnalyticsNetworkInterceptor: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool {
-        if let urlString = request.url?.absoluteString, urlString.contains("aptabase.com"), URLProtocol.property(forKey: "Handled", in: request) == nil {
+        if let host = request.url?.host,
+           (host == "appstats.ct106.cc" || host == "aptabase.com" || host.hasSuffix(".aptabase.com")),
+           URLProtocol.property(forKey: "Handled", in: request) == nil {
             return true
         }
         return false
@@ -138,8 +140,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
            let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
            let appKey = config["AptabaseAppKey"] as? String, !appKey.isEmpty {
             
-            NSLog("QuittyDebug: Found appKey: \(appKey)")
-            Aptabase.shared.initialize(appKey: appKey)
+            let host = config["AptabaseHost"] as? String
+            NSLog("QuittyDebug: Found analytics configuration")
+            Aptabase.shared.initialize(appKey: appKey, with: InitOptions(host: host))
             isAptabaseInitialized = true
             NSLog("QuittyDebug: Aptabase initialized")
             

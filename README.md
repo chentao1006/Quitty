@@ -107,7 +107,7 @@ Unlike some tools that rely on high-level frameworks which broke in recent macOS
 
 ## 🛡 Privacy
 
-Quitty includes lightweight, anonymous usage tracking (powered by Aptabase) to help improve the app. This feature collects basic events like app launches and successful auto-quits.
+Quitty includes lightweight anonymous usage analytics using the Aptabase SDK to help improve the app. This feature collects basic events like app launches and successful auto-quits. In updated official builds, these events are sent over HTTPS to the developer-operated AppStats service at `appstats.ct106.cc`; older builds continue to use Aptabase.
 - **No personally identifiable information (PII)** is collected.
 - You can **opt-out at any time** by unchecking "Share anonymous usage data..." in `Settings > General`.
 
