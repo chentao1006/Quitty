@@ -8,7 +8,6 @@ Commit the generated pages: GitHub Pages publishes this branch directly.
 from argparse import ArgumentParser
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
 import json
 import re
 
@@ -70,6 +69,25 @@ def render(route, root_fallback=False):
         f'<meta property="og:url" content="{canonical}">',
         f'<meta property="og:title" content="{escape(copy["page_title"])}">',
         f'<meta property="og:description" content="{escape(copy["page_description"])}">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="Quitty">',
+        f'<meta property="og:image" content="{SITE}/social-card.png">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{escape(copy["page_title"])}">',
+        f'<meta name="twitter:description" content="{escape(copy["page_description"])}">',
+        f'<meta name="twitter:image" content="{SITE}/social-card.png">',
+        '<meta name="robots" content="index, follow, max-image-preview:large">',
+        '<script type="application/ld+json">' + json.dumps({
+            "@context": "https://schema.org", "@type": "SoftwareApplication",
+            "name": "Quitty", "alternateName": "静隐", "description": copy["page_description"],
+            "url": canonical, "inLanguage": lang, "operatingSystem": "macOS",
+            "applicationCategory": "UtilitiesApplication", "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "downloadUrl": "https://github.com/chentao1006/Quitty/releases/latest/download/Quitty.dmg",
+            "image": SITE + "/icon_1024.png", "license": "https://github.com/chentao1006/Quitty/blob/main/LICENSE"
+        }, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + '</script>',
     ]
     entries = []
     for path, (tag, label, _) in LANGUAGES.items():
@@ -82,19 +100,20 @@ def render(route, root_fallback=False):
     source = source.replace('<!-- HOME_METADATA -->', "\n    ".join(metadata))
     source = source.replace('<!-- HOME_LANGUAGE_LINK -->', switch)
     story_label={'en':'Stories','zh':'文章','zh-hans':'文章','zh-hant':'文章','de':'Artikel','es':'Artículos','fr':'Articles','it':'Articoli','ja':'読みもの','ko':'스토리','pt-br':'Artigos'}[route]
-    story_lang='zh' if route=='zh' else 'en'
-    story_tag='zh-Hans' if route=='zh' else 'en'
+    story_lang='zh' if route in ('zh','zh-hant') else 'en'
+    story_tag='zh-Hans' if route in ('zh','zh-hant') else 'en'
     story_link=f'<a class="nav-guides" href="/blog/{story_lang}/" hreflang="{story_tag}">{story_label}</a>'
     source = source.replace(switch,story_link+switch,1)
+    source = source.replace('<!-- HOME_STORY_LINK -->', story_link)
+    source = source.replace('<!-- HOME_ROOT -->', '/' if root_fallback else f'/{route}/')
+    source = source.replace('<!-- HOME_GUIDES -->', f'/{route}/guides/')
+    source = source.replace('<!-- HOME_QUIT_GUIDE -->', f'/{route}/quit-on-last-window/')
+    source = source.replace('<!-- HOME_KEEP_GUIDE -->', f'/{route}/keep-apps-running/')
     if root_fallback:
         source = source.replace('<!-- HOME_LEGACY_ROUTING -->', ROOT_ROUTING.replace("@ROUTES@", json.dumps(list(LANGUAGES))))
     else:
         source = source.replace('    <!-- HOME_LEGACY_ROUTING -->\n', '')
     source = source.replace('href="/zh/guides/" data-i18n="nav_guides"', f'href="/{route}/guides/" data-i18n="nav_guides"')
-    source = source.replace('alt="Quitty Logo"', f'alt="{escape(copy["nav_logo_text"])}"')
-    source = source.replace('alt="Quitty App Icon"', f'alt="{escape(copy["nav_logo_text"])}"')
-    source = source.replace('badge/静隐-最新版本-blue', f'badge/{quote(copy["nav_logo_text"])}-{quote(copy["release_label"])}-blue')
-    source = source.replace('alt="下载 静隐"', f'alt="{escape(copy["nav_download"])} · {escape(copy["release_label"])}"')
     note = (f'<p><strong>{escape(copy["note_label"])}</strong> {escape(copy["note_text"])} '
             f'<a href="https://github.com/chentao1006/quitty/issues">{escape(copy["note_link"])}</a></p>')
     source = source.replace('<!-- HOME_NOTE -->', note)

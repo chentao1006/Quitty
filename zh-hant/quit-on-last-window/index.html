@@ -10,7 +10,20 @@
 <link rel="alternate" hreflang="fr" href="https://quitty.ct106.com/fr/quit-on-last-window/">
 <link rel="alternate" hreflang="es" href="https://quitty.ct106.com/es/quit-on-last-window/">
 <link rel="alternate" hreflang="pt-BR" href="https://quitty.ct106.com/pt-br/quit-on-last-window/">
-<link rel="stylesheet" href="/guides.css"><link rel="icon" href="/icon_1024.png"></head>
+<link rel="stylesheet" href="/guides.css"><link rel="icon" href="/icon_1024.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Quitty">
+<meta property="og:title" content="如何在關掉最後一個視窗時自動結束 Mac App | 靜隱">
+<meta property="og:description" content="靜隱適合習慣按 ⌘W 關視窗、不想再按一次 ⌘Q 的 Mac 使用者。這篇先用一個 App 測試自動結束的規則。">
+<meta property="og:url" content="https://quitty.ct106.com/zh-hant/quit-on-last-window/">
+<meta property="og:image" content="https://quitty.ct106.com/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="如何在關掉最後一個視窗時自動結束 Mac App | 靜隱">
+<meta name="twitter:description" content="靜隱適合習慣按 ⌘W 關視窗、不想再按一次 ⌘Q 的 Mac 使用者。這篇先用一個 App 測試自動結束的規則。">
+<meta name="twitter:image" content="https://quitty.ct106.com/social-card.png">
+</head>
 <body><header class="guide-top"><div class="guide-shell"><a class="guide-brand" href="/zh-hant/" aria-label="靜隱 · 官網首頁"><img src="/icon_1024.png" width="40" height="40" alt=""><span>靜隱</span></a><nav class="guide-nav" aria-label="官網首頁"><a href="/zh-hant/#features">功能</a><a href="/zh-hant/#how-it-works">運作方式</a><a href="/zh-hant/guides/">使用指南</a><a class="guide-action" href="https://github.com/chentao1006/quitty/releases/latest">下載</a></nav></div></header>
 <main><div class="guide-hero"><div class="guide-inner"><p class="guide-kicker">靜隱 · 實用教學</p><h1>如何在關掉最後一個視窗時自動結束 Mac App</h1><p class="guide-lead">靜隱適合習慣按 ⌘W 關視窗、不想再按一次 ⌘Q 的 Mac 使用者。這篇先用一個 App 測試自動結束的規則。</p><nav class="guide-languages" aria-label="語言"><a lang="en" hreflang="en" href="/en/quit-on-last-window/">English</a><a lang="zh-Hans" hreflang="zh-Hans" href="/zh/quit-on-last-window/">简体中文</a><a lang="zh-Hant" hreflang="zh-Hant" aria-current="page" href="/zh-hant/quit-on-last-window/">繁體中文</a><a lang="ja" hreflang="ja" href="/ja/quit-on-last-window/">日本語</a><a lang="ko" hreflang="ko" href="/ko/quit-on-last-window/">한국어</a><a lang="de" hreflang="de" href="/de/quit-on-last-window/">Deutsch</a><a lang="fr" hreflang="fr" href="/fr/quit-on-last-window/">Français</a><a lang="es" hreflang="es" href="/es/quit-on-last-window/">Español</a><a lang="pt-BR" hreflang="pt-BR" href="/pt-br/quit-on-last-window/">Português (Brasil)</a></nav></div></div>
 <div class="guide-inner guide-body"><article><section><h2>開始前</h2><p>安裝並打開靜隱，儲存工作，挑一個有兩扇普通視窗的 App。避免選擇關掉最後一扇視窗後會自行結束的 App。</p></section><section><h2>允許監控視窗</h2><p>在 macOS「系統設定 → 隱私權與安全性 → 輔助使用」允許靜隱，然後切回靜隱。在「一般」確認「輔助使用權限」是「已授權」。</p></section><section><h2>只設定一個 App</h2><p>從選單列開啟「設定... → App」，選擇「僅限列表中的 App」。按 + 選執行中的 App，或按「瀏覽 App...」選 .app 檔。若選單列圖示已隱藏，從「應用程式」重新打開靜隱。</p></section><section><h2>查看延遲</h2><p>在「一般 → 退出延遲」查看目前值。1.1.22 可設 0–60 秒，預設 10 秒。最後的安全檢查可能讓實際結束更晚。</p></section><section><h2>測試與排查</h2><p>先關掉其中一扇視窗，再關最後一扇，不要按 ⌘Q。檢查程序是否結束，並在「記錄」查看有沒有記錄結束操作。若還在執行，核對其他桌面視窗、規則與權限；「記錄」可能有跳過的原因。部分 App 的特殊視窗無法可靠辨識。</p></section><p class="guide-source"><a href="https://github.com/chentao1006/Quitty/tree/v1.1.22">文中的介面名稱和行為以靜隱 1.1.22 為準。</a></p></article><nav class="guide-related" aria-label="延伸閱讀"><h2>延伸閱讀</h2><ul><li><a href="/zh-hant/keep-apps-running/">如何讓特定 Mac App 關閉視窗後繼續執行</a></li></ul></nav></div></main>
