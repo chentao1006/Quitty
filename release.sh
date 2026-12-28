@@ -1,5 +1,10 @@
 #!/bin/bash
 
+set -euo pipefail
+cd "$(dirname "$0")"
+
+fail() { echo "Error: $*" >&2; exit 1; }
+
 # Configuration
 PLIST_PATH="Quitty/Info.plist"
 PBXPROJ_PATH="Quitty.xcodeproj/project.pbxproj"
@@ -52,11 +57,21 @@ else
         NEW_VERSION="$NEW_VERSION_ARG"
     fi
 
-    if [ -z "$NEW_VERSION" ]; then
-        echo "❌ Error: Could not determine the current version."
-        exit 1
-    fi
+fi
 
+[[ "$NEW_VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]] || fail "Expected a version like 1.2.3"
+TAG="v$NEW_VERSION"
+BRANCH=$(git symbolic-ref --short HEAD)
+DMG="$RESULT_DIR/Quitty.dmg"
+gh auth status --hostname github.com >/dev/null
+REMOTE_TAG=$(git ls-remote origin "refs/tags/$TAG")
+if [ "$SKIP_BUILD" = true ]; then
+    [[ "$NEW_VERSION" = "$CURRENT_VERSION" ]] || fail "Version does not match Info.plist"
+else
+    if [[ -n "$REMOTE_TAG" ]] || git show-ref --verify --quiet "refs/tags/$TAG"; then
+        fail "$TAG already exists. Choose a new version."
+    fi
+    [[ -n "${APPLE_ID:-}" && -n "${APPLE_PASSWORD:-}" ]] || fail "Apple notarization credentials required"
     # Determine NEW_BUILD (Always increment for new builds)
     NEW_BUILD=$((CURRENT_BUILD + 1))
     
@@ -80,65 +95,54 @@ else
     fi
 fi
 
-# 3. Git Operations
-git add .
-# Check if there are changes to commit
-if git diff-index --quiet HEAD --; then
-    echo "ℹ️ No changes to commit."
+# Validate reused artifacts too, before changing any Git refs.
+xcrun stapler validate "$DMG"
+SHA=$(shasum -a 256 "$DMG" | awk '{print $1}')
+feed_value() {
+    xmllint --xpath "string(/rss/channel/item[1]/$1)" appcast.xml
+}
+[[ $(feed_value "*[local-name()='shortVersionString']") = "$NEW_VERSION" &&
+   $(feed_value "*[local-name()='version']") = "$NEW_BUILD" &&
+   $(feed_value 'enclosure/@url') = "https://github.com/chentao1006/quitty/releases/download/$TAG/Quitty.dmg" &&
+   $(feed_value 'enclosure/@length') = "$(stat -f%z "$DMG")" &&
+   -n $(feed_value "enclosure/@*[local-name()='edSignature']") ]] || fail "Appcast mismatch"
+
+# Retry only from the original release commit. Never move or delete a tag.
+if git show-ref --verify --quiet "refs/tags/$TAG"; then
+    [[ $(git rev-parse "$TAG^{commit}") = "$(git rev-parse HEAD)" && -z $(git status --porcelain) ]] ||
+        fail "$TAG exists with different content"
 else
-    git commit -m "chore: release version $NEW_VERSION build $NEW_BUILD"
-fi
-
-# Check if tag already exists and handle accordingly (gh release delete handles it later, but git tag might fail)
-if git rev-parse "v$NEW_VERSION" >/dev/null 2>&1; then
-    echo "ℹ️ Tag v$NEW_VERSION already exists locally, will overwrite if needed during release."
-    git tag -d "v$NEW_VERSION" >/dev/null 2>&1
-fi
-git tag -a "v$NEW_VERSION" -m "Release v$NEW_VERSION"
-
-
-
-echo "📦 Code committed and tagged locally."
-
-# 4. Push and Upload to GitHub
-BRANCH=$(git symbolic-ref --short HEAD)
-git push origin "$BRANCH"
-git push origin "v$NEW_VERSION"
-
-# Use GitHub CLI to create release and upload assets
-if command -v gh >/dev/null 2>&1; then
-    echo "📡 Creating GitHub Release and uploading assets..."
-    # DMG is the primary asset
-    ASSETS=("${RESULT_DIR}/Quitty.dmg")
-    
-    # If re-releasing the same version, we need to delete the old one first
-    echo "🧹 Removing existing release and tag if they exist..."
-    gh release delete "v$NEW_VERSION" --yes 2>/dev/null || true
-    git push origin --delete "v$NEW_VERSION" 2>/dev/null || true
-    git tag -d "v$NEW_VERSION" 2>/dev/null || true
-
-    gh release create "v$NEW_VERSION" \
-        "${ASSETS[@]}" \
-        --title "Release v$NEW_VERSION" \
-        --notes "Automatic local release of version $NEW_VERSION (Build $NEW_BUILD)"
-    
-    if [ $? -eq 0 ]; then
-        echo "🎉 Release completed successfully!"
-        if [ "${SKIP_HOMEBREW_RELEASE:-0}" = "1" ]; then
-            echo "⏭️  Skipping Homebrew release because SKIP_HOMEBREW_RELEASE=1."
-        else
-            echo "🍺 Updating Homebrew tap..."
-            chmod +x release-to-brew.sh
-            if ./release-to-brew.sh "${RESULT_DIR}/Quitty.dmg" "$NEW_VERSION"; then
-                echo "🍺 Homebrew tap updated successfully!"
-            else
-                echo "❌ Error: Homebrew tap update failed. GitHub Release was created, but the cask may need to be updated manually."
-                exit 1
-            fi
-        fi
-    else
-        echo "❌ Error: GitHub Release failed to create. Please check the error above."
+    [[ -z "$REMOTE_TAG" ]] || fail "$TAG already exists on origin"
+    git add "$PLIST_PATH" "$PBXPROJ_PATH" appcast.xml
+    git diff --quiet || fail "Stage remaining source changes before releasing"
+    git diff --cached --check
+    if ! git diff --cached --quiet; then
+        git commit -m "chore: release version $NEW_VERSION build $NEW_BUILD"
     fi
-else
-    echo "⚠️  Note: GitHub CLI (gh) not found or not authenticated. Please upload ${RESULT_DIR}/Quitty.dmg and appcast.xml manually to the GitHub release page."
+    git tag -a "$TAG" -m "Release $TAG"
 fi
+git push origin "refs/tags/$TAG"
+
+# Upload to a draft, then verify GitHub's digest before publishing the feed.
+if ! gh release view "$TAG" >/dev/null 2>&1; then
+    gh release create "$TAG" --verify-tag --draft --title "Release $TAG" \
+        --notes "${RELEASE_NOTES:-Quitty $NEW_VERSION (Build $NEW_BUILD)}"
+fi
+asset_digest() {
+    gh release view "$TAG" --json assets --jq '.assets[] | select(.name == "Quitty.dmg") | .digest'
+}
+if [[ -z "$(asset_digest)" ]]; then
+    [[ $(gh release view "$TAG" --json isDraft --jq .isDraft) = true ]] || fail "Published release missing DMG"
+    gh release upload "$TAG" "$DMG"
+fi
+[[ $(asset_digest) = "sha256:$SHA" ]] || fail "GitHub DMG checksum mismatch"
+if [[ $(gh release view "$TAG" --json isDraft --jq .isDraft) = true ]]; then
+    gh release edit "$TAG" --draft=false --latest
+fi
+[[ $(gh release view "$TAG" --json isDraft --jq .isDraft) = false ]] || fail "Release still in draft"
+git push origin "$BRANCH"
+
+if [[ "${SKIP_HOMEBREW_RELEASE:-0}" != 1 ]]; then
+    bash release-to-brew.sh "$DMG" "$NEW_VERSION"
+fi
+echo "Published $TAG"

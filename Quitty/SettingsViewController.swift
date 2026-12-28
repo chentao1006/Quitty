@@ -157,23 +157,37 @@ struct SettingsView: View {
     }
 }
 
+private func settingsSwitch(_ title: String, isOn: Binding<Bool>) -> some View {
+    HStack {
+        Text(title)
+        Spacer()
+        Toggle(title, isOn: isOn)
+            .toggleStyle(.switch)
+            .labelsHidden()
+    }
+}
+
 struct GeneralSettingsView: View {
     @ObservedObject var settings: Settings
     
     var body: AnyView {
         if #available(macOS 13.0, *) {
-            return AnyView(generalFormBody.formStyle(.grouped))
+            return AnyView(Form { settingsSections }.formStyle(.grouped))
         }
-        return AnyView(generalFormBody)
+        // Monterey's default Form reserves a separate label column.
+        return AnyView(List { settingsSections }.listStyle(.inset))
     }
 
-    private var generalFormBody: some View {
-        Form {
-            Section {
-                Toggle(settings.localizedString("launch_at_login"), isOn: $settings.launchAtLogin)
-                Toggle(settings.localizedString("launch_hidden"), isOn: $settings.launchHidden)
-                Toggle(settings.localizedString("show_menubar_icon"), isOn: $settings.menubarIconEnabled)
+    @ViewBuilder
+    private var settingsSections: some View {
+        Section {
+            settingsSwitch(settings.localizedString("launch_at_login"), isOn: $settings.launchAtLogin)
+            settingsSwitch(settings.localizedString("launch_hidden"), isOn: $settings.launchHidden)
+            settingsSwitch(settings.localizedString("show_menubar_icon"), isOn: $settings.menubarIconEnabled)
 
+            HStack {
+                Text(settings.localizedString("language"))
+                Spacer()
                 Picker(settings.localizedString("language"), selection: $settings.appLanguage) {
                     Text(settings.localizedString("lang_system")).tag("system")
                     Text(settings.localizedString("lang_en")).tag("en")
@@ -186,61 +200,64 @@ struct GeneralSettingsView: View {
                     Text("Español").tag("es")
                     Text("Português (Brasil)").tag("pt-BR")
                 }
-            } header: {
-                Text(settings.localizedString("section_general"))
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .fixedSize()
             }
-
-            Section {
-                HStack {
-                    Text(settings.localizedString("quit_delay"))
-                    Slider(
-                        value: Binding(
-                            get: { Double(settings.quitDelaySeconds) },
-                            set: { settings.quitDelaySeconds = Int($0.rounded()) }
-                        ),
-                        in: 0...60,
-                        step: 1
-                    )
-                    Text(String(format: settings.localizedString("seconds_format"), settings.quitDelaySeconds))
-                        .foregroundColor(.secondary)
-                        .frame(width: 52, alignment: .trailing)
-                }
-            } header: {
-                Text(settings.localizedString("section_behavior"))
-            }
-
-            Section {
-                HStack {
-                    Text(settings.localizedString("accessibility_access"))
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Circle()
-                            .fill(settings.isAccessibilityAuthorized ? Color.green : Color.red)
-                            .frame(width: 8, height: 8)
-                        Text(settings.localizedString(settings.isAccessibilityAuthorized ? "status_authorized" : "status_unauthorized"))
-                            .foregroundColor(.secondary)
-                    }
-                }
-
-                if !settings.isAccessibilityAuthorized {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Button(settings.localizedString("btn_open_settings")) {
-                            AppDelegate.openAccessibilitySettings()
-                        }
-
-                        Text(settings.accessibilityGuidance)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.vertical, 4)
-                }
-            } header: {
-                Text(settings.localizedString("section_permissions"))
-            }
-
-            SyncBackupSectionView(settings: settings)
+        } header: {
+            Text(settings.localizedString("section_general"))
         }
+
+        Section {
+            HStack {
+                Text(settings.localizedString("quit_delay"))
+                Slider(
+                    value: Binding(
+                        get: { Double(settings.quitDelaySeconds) },
+                        set: { settings.quitDelaySeconds = Int($0.rounded()) }
+                    ),
+                    in: 0...60,
+                    step: 1
+                )
+                Text(String(format: settings.localizedString("seconds_format"), settings.quitDelaySeconds))
+                    .foregroundColor(.secondary)
+                    .frame(width: 52, alignment: .trailing)
+            }
+        } header: {
+            Text(settings.localizedString("section_behavior"))
+        }
+
+        Section {
+            HStack {
+                Text(settings.localizedString("accessibility_access"))
+                Spacer()
+                HStack(spacing: 4) {
+                    Circle()
+                        .fill(settings.isAccessibilityAuthorized ? Color.green : Color.red)
+                        .frame(width: 8, height: 8)
+                    Text(settings.localizedString(settings.isAccessibilityAuthorized ? "status_authorized" : "status_unauthorized"))
+                        .foregroundColor(.secondary)
+                }
+            }
+
+            if !settings.isAccessibilityAuthorized {
+                VStack(alignment: .leading, spacing: 8) {
+                    Button(settings.localizedString("btn_open_settings")) {
+                        AppDelegate.openAccessibilitySettings()
+                    }
+
+                    Text(settings.accessibilityGuidance)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 4)
+            }
+        } header: {
+            Text(settings.localizedString("section_permissions"))
+        }
+
+        SyncBackupSectionView(settings: settings)
     }
 }
 
@@ -291,6 +308,7 @@ struct AboutSettingsView: View {
                 }
                 
                 Toggle(settings.localizedString("enable_analytics"), isOn: $settings.isAnalyticsEnabled)
+                    .toggleStyle(.switch)
                     .font(.body)
             }
             
@@ -764,7 +782,7 @@ private struct SyncBackupSectionView: View {
         Group {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Toggle(settings.localizedString("icloud_sync"), isOn: $settings.iCloudSyncEnabled)
+                    settingsSwitch(settings.localizedString("icloud_sync"), isOn: $settings.iCloudSyncEnabled)
                     Text(settings.localizedString("icloud_sync_desc"))
                         .font(.caption)
                         .foregroundColor(.secondary)
@@ -782,6 +800,7 @@ private struct SyncBackupSectionView: View {
                         importSettings()
                     }
                 }
+                .buttonStyle(.bordered)
             } header: {
                 Text(settings.localizedString("section_backup"))
             }
