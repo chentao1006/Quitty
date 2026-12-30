@@ -39,8 +39,10 @@ LANGUAGES = {
 }
 CANONICAL = {route: SITE + ("/" if route == "zh" else f"/{route}/") for route in LANGUAGES}
 
-# The root uses one localized static fallback for crawlers and no-JS browsers.
-# Use query -> previous explicit click -> first supported system locale -> zh.
+# The root is the canonical Simplified Chinese homepage. Never redirect it
+# based on navigator language or stored preferences: Google must render the
+# same Chinese content as users at this URL. Explicit old ?lang links remain
+# supported, and visitors choose another language using normal links.
 ROOT_ROUTING = """<script>
         (() => {
             const url = new URL(location.href);
@@ -53,14 +55,9 @@ ROOT_ROUTING = """<script>
                 return supported.has(primary) ? primary : null;
             };
             const query = normalize(url.searchParams.get("lang"));
-            let manual;
-            try { manual = normalize(localStorage.getItem("lang")); } catch {}
-            const system = (navigator.languages?.length ? navigator.languages : [navigator.language])
-                .map(normalize).find(Boolean);
-            const choice = query ?? manual ?? system ?? "zh";
-            if (choice === "zh" && query !== "zh") return;
-            url.pathname = "/" + choice + "/";
-            if (query) url.searchParams.delete("lang");
+            if (!query) return;
+            url.pathname = query === "zh" ? "/" : "/" + query + "/";
+            url.searchParams.delete("lang");
             location.replace(url.href);
         })();
     </script>"""
@@ -111,7 +108,8 @@ def render(route, root_fallback=False):
     entries = []
     for path, (tag, label, _) in LANGUAGES.items():
         current = ' aria-current="page"' if path == route else ""
-        entries.append(f'<a href="/{path}/" lang="{tag}" hreflang="{tag}" data-choice="{path}"{current}>{label}</a>')
+        target = "/" if path == "zh" else f"/{path}/"
+        entries.append(f'<a href="{target}" lang="{tag}" hreflang="{tag}" data-choice="{path}"{current}>{label}</a>')
     short = {"zh": "简体", "zh-hant": "繁體", "ja": "日本語", "ko": "한국어"}.get(route, lang.upper())
     switch = (f'<details class="language-menu"><summary class="btn-lang" aria-label="{menu}: {name}">{short}</summary>'
               f'<nav aria-label="{menu}">{"".join(entries)}</nav></details>')
@@ -124,7 +122,7 @@ def render(route, root_fallback=False):
     story_link=f'<a class="nav-guides" href="/blog/{story_lang}/" hreflang="{story_tag}">{story_label}</a>'
     source = source.replace(switch,story_link+switch,1)
     source = source.replace('<!-- HOME_STORY_LINK -->', story_link)
-    source = source.replace('<!-- HOME_ROOT -->', '/' if root_fallback else f'/{route}/')
+    source = source.replace('<!-- HOME_ROOT -->', '/' if route == 'zh' else f'/{route}/')
     source = source.replace('<!-- HOME_GUIDES -->', f'/{route}/guides/')
     source = source.replace('<!-- HOME_QUIT_GUIDE -->', f'/{route}/quit-on-last-window/')
     source = source.replace('<!-- HOME_KEEP_GUIDE -->', f'/{route}/keep-apps-running/')

@@ -62,4 +62,10 @@ for p,d in docs.items():
         assert 'https://github.com/chentao1006/Quitty/releases/latest/download/Quitty.dmg' in d.links
 for url in urls:
     assert local(url).is_file(),url
+# Canonical paths must remain stable for crawlers with any browser locale.
+root=ROOT/'index.html'
+assert 'navigator.language' not in root.read_text() and 'localStorage.getItem("lang")' not in root.read_text()
+assert docs[root].canonical==[SITE+'/'] and docs[ROOT/'en/index.html'].canonical==[SITE+'/en/']
+assert 'href="/zh/"' not in ''.join(p.read_text() for p in pages)
+assert SITE+'/zh/' not in urls
 print(f'PASS: {len(pages)} pages, {len(urls)} sitemap URLs, all local links, OG, canonicals, reciprocal language alternates, 10 structured-data homepages')
