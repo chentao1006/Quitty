@@ -45,7 +45,8 @@ for p,d in docs.items():
     s=p.read_text()
     assert d.h1s==1 and d.titles==1 and len(d.desc)==1 and d.desc[0] and len(d.canonical)==1,p
     assert d.canonical[0] in urls,p
-    assert d.og['og:url']==d.canonical[0] and d.og['og:title'] and d.og['og:description']==d.desc[0] and local(d.og['og:image']).is_file(),p
+    assert d.og['og:url']==d.canonical[0] and d.og['og:title'] and d.og['og:description'] and local(d.og['og:image']).is_file(),p
+    assert d.og['og:image']==SITE+'/share-app-icon.png' and d.og['og:image:width']==d.og['og:image:height']=='512',p
     assert 'data-i18n="' not in s and '<!-- HOME_' not in s,p
     for l in d.links:
         target=local(urljoin(d.canonical[0],l))

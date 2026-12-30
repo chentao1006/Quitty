@@ -14,6 +14,17 @@ import re
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SITE = "https://quitty.ct106.com"
+
+# Concise localized share copy, separate from search titles and descriptions.
+SHARE_COPY={'en': ('Quitty – Automatically quit Mac apps', 'Free and open-source macOS utility. Quit selected apps when their last window closes, with exceptions and a configurable delay.'), 'zh': ('静隐 - Mac 应用自动退出', '免费开源的菜单栏工具，关闭指定应用的最后一个窗口后自动退出，支持例外规则、自定义延迟和 iCloud 同步。'), 'zh-hant': ('靜隱 - Mac App 自動結束', '免費開放原始碼的選單列工具，關閉指定 App 最後一個視窗後自動結束，支援例外規則、自訂延遲與 iCloud 同步。'), 'ja': ('Quitty – Mac アプリを自動終了', '指定アプリの最後のウインドウを閉じると自動終了。無料・オープンソースで、例外や待機時間を設定できます。'), 'ko': ('Quitty – Mac 앱 자동 종료', '마지막 창을 닫은 선택 앱을 자동 종료하는 무료 오픈 소스 도구입니다. 예외 및 종료 지연을 설정할 수 있습니다.'), 'de': ('Quitty – Mac-Apps automatisch beenden', 'Kostenloses Open-Source-Tool: Beendet ausgewählte Mac-Apps nach dem letzten Fenster, mit Ausnahmen und Verzögerung.'), 'fr': ('Quitty – Quitter automatiquement les apps Mac', 'Utilitaire gratuit et open source : quittez certaines apps Mac après leur dernière fenêtre, avec exceptions et délai.'), 'es': ('Quitty – Cierra apps de Mac automáticamente', 'Utilidad gratuita y de código abierto: cierra las apps seleccionadas tras su última ventana, con excepciones y demora.'), 'pt-br': ('Quitty – Encerre apps do Mac automaticamente', 'Utilitário gratuito e de código aberto: encerra apps selecionados após a última janela, com exceções e atraso.')}
+SHARE_ALT={'en': '{brand} app icon', 'zh': '{brand} 应用图标', 'zh-hant': '{brand} App 圖示', 'ja': '{brand} のアプリアイコン', 'ko': '{brand} 앱 아이콘', 'de': '{brand} App-Symbol', 'es': 'Icono de la app {brand}', 'fr': 'Icône de l’application {brand}', 'pt-br': 'Ícone do app {brand}'}
+OG_LOCALE={'en': 'en_US', 'zh': 'zh_CN', 'zh-hant': 'zh_TW', 'ja': 'ja_JP', 'ko': 'ko_KR', 'de': 'de_DE', 'fr': 'fr_FR', 'es': 'es_ES', 'pt-br': 'pt_BR'}
+SHARE_BRAND=('Quitty', '静隐', '靜隱')
+
+def share_icon_alt(loc):
+    brand=SHARE_BRAND[1 if loc=="zh" else 2 if loc=="zh-hant" else 0]
+    return SHARE_ALT[loc].format(brand=brand)
+
 # Locale tag, native menu label, localized accessible menu name.
 LANGUAGES = {
     "en": ("en", "English", "Language"),
@@ -59,6 +70,8 @@ def render(route, root_fallback=False):
     lang, name, menu = LANGUAGES[route]
     copy = json.loads((HERE / "home-copy.json").read_text())["zh" if route == "zh" else lang]
     canonical = CANONICAL[route]
+    share_title, share_description = SHARE_COPY[route]
+    share_alt = share_icon_alt(route)
     metadata = [
         f"<title>{escape(copy['page_title'])}</title>",
         f'<meta name="description" content="{escape(copy["page_description"])}">',
@@ -67,17 +80,23 @@ def render(route, root_fallback=False):
           for path, (tag, _, _) in LANGUAGES.items()),
         f'<link rel="alternate" hreflang="x-default" href="{CANONICAL["zh"]}">',
         f'<meta property="og:url" content="{canonical}">',
-        f'<meta property="og:title" content="{escape(copy["page_title"])}">',
-        f'<meta property="og:description" content="{escape(copy["page_description"])}">',
+        f'<meta property="og:title" content="{escape(share_title)}">',
+        f'<meta property="og:description" content="{escape(share_description)}">',
         '<meta property="og:type" content="website">',
         '<meta property="og:site_name" content="Quitty">',
-        f'<meta property="og:image" content="{SITE}/social-card.png">',
-        '<meta property="og:image:width" content="1200">',
-        '<meta property="og:image:height" content="630">',
-        '<meta name="twitter:card" content="summary_large_image">',
-        f'<meta name="twitter:title" content="{escape(copy["page_title"])}">',
-        f'<meta name="twitter:description" content="{escape(copy["page_description"])}">',
-        f'<meta name="twitter:image" content="{SITE}/social-card.png">',
+        f'<meta property="og:image" content="{SITE}/share-app-icon.png">',
+        f'<meta property="og:image:secure_url" content="{SITE}/share-app-icon.png">',
+        '<meta property="og:image:type" content="image/png">',
+        '<meta property="og:image:width" content="512">',
+        '<meta property="og:image:height" content="512">',
+        f'<meta property="og:image:alt" content="{escape(share_alt)}">',
+        f'<meta property="og:locale" content="{OG_LOCALE[route]}">',
+        '<meta name="twitter:card" content="summary">',
+        f'<meta name="twitter:title" content="{escape(share_title)}">',
+        f'<meta name="twitter:description" content="{escape(share_description)}">',
+        f'<meta name="twitter:image" content="{SITE}/share-app-icon.png">',
+        f'<meta name="twitter:image:alt" content="{escape(share_alt)}">',
+        f'<link rel="image_src" href="{SITE}/share-app-icon.png">',
         '<meta name="robots" content="index, follow, max-image-preview:large">',
         '<script type="application/ld+json">' + json.dumps({
             "@context": "https://schema.org", "@type": "SoftwareApplication",
@@ -86,7 +105,7 @@ def render(route, root_fallback=False):
             "applicationCategory": "UtilitiesApplication", "isAccessibleForFree": True,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             "downloadUrl": "https://github.com/chentao1006/Quitty/releases/latest/download/Quitty.dmg",
-            "image": SITE + "/icon_1024.png", "license": "https://github.com/chentao1006/Quitty/blob/main/LICENSE"
+            "image": SITE + "/share-app-icon.png", "license": "https://github.com/chentao1006/Quitty/blob/main/LICENSE"
         }, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + '</script>',
     ]
     entries = []
