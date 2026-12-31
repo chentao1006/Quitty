@@ -56,6 +56,8 @@ for p,d in docs.items():
         target=local(alt_url);assert target in docs,(p,alt_url)
         assert d.canonical[0] in docs[target].alt.values(),(p,alt_url)
     if p.parent==ROOT or p.parent.parent==ROOT and p.parent.name in ROUTES and p.name=='index.html':
+        assert '<svg class="language-globe"' in s and 'dismissLanguageMenu' in s and 'pointerdown' in s and 'Escape' in s,p
+        assert '▾</summary>' not in s and '▼</summary>' not in s,p
         assert len(d.alt)==10 and len(d.json)==1 and d.json[0]['@type']=='SoftwareApplication',p
         assert d.json[0]['url']==d.canonical[0] and d.json[0]['offers']['price']=='0'
         assert '#download' in d.links and 'download' in d.ids and len(d.ids)==len(set(d.ids))

@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
     <!-- HOME_METADATA -->
     <!-- HOME_LEGACY_ROUTING -->
-    <link rel="stylesheet" href="/index.css?v=20261224">
+    <link rel="stylesheet" href="/index.css?v=20261231-language">
 </head>
 <body>
     <header class="navbar">
@@ -119,6 +119,20 @@
             link.addEventListener("click", event => {
                 if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
                 try { localStorage.setItem("lang", link.dataset.choice); } catch {}
+            });
+        });
+        const dismissLanguageMenu = event => {
+            document.querySelectorAll('details.language-menu[open]').forEach(menu => {
+                if (!menu.contains(event.target)) menu.open = false;
+            });
+        };
+        document.addEventListener("pointerdown", dismissLanguageMenu, true);
+        document.addEventListener("click", dismissLanguageMenu, true);
+        document.addEventListener("keydown", event => {
+            if (event.key !== "Escape") return;
+            document.querySelectorAll('details.language-menu[open]').forEach(menu => {
+                menu.open = false;
+                menu.querySelector("summary")?.focus();
             });
         });
     </script>

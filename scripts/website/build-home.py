@@ -110,8 +110,7 @@ def render(route, root_fallback=False):
         current = ' aria-current="page"' if path == route else ""
         target = "/" if path == "zh" else f"/{path}/"
         entries.append(f'<a href="{target}" lang="{tag}" hreflang="{tag}" data-choice="{path}"{current}>{label}</a>')
-    short = {"zh": "简体", "zh-hant": "繁體", "ja": "日本語", "ko": "한국어"}.get(route, lang.upper())
-    switch = (f'<details class="language-menu"><summary class="btn-lang" aria-label="{menu}: {name}">{short}</summary>'
+    switch = (f'<details class="language-menu"><summary class="btn-lang" aria-label="{menu}: {name}"><svg class="language-globe" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>{name}</summary>'
               f'<nav aria-label="{menu}">{"".join(entries)}</nav></details>')
     source = source.replace('<html lang="zh-CN">', f'<html lang="{lang}">', 1)
     source = source.replace('<!-- HOME_METADATA -->', "\n    ".join(metadata))
