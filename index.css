@@ -90,7 +90,7 @@ h3{font-size:1.25rem}
 .resource-links{display:grid;gap:.55rem;border-top:1px solid var(--line);padding-top:1rem}
 .resource-links a{font-weight:650}
 .download-grid .btn{margin-top:1.4rem}
-.install-card code{display:block;padding:.9rem 1rem;margin:.9rem 0;border-radius:10px;background:var(--soft);overflow-wrap:anywhere;color:var(--ink);font-size:.95rem;line-height:1.65}
+.install-card code{display:block;min-width:0;flex:1;padding:.9rem 1rem;margin:0;border-radius:10px;background:var(--soft);overflow-wrap:anywhere;color:var(--ink);font-size:.95rem;line-height:1.65}
 .disclaimer{padding:1.4rem 0;background:var(--soft);color:var(--muted);font-size:.95rem}
 .footer{border-top:1px solid var(--line);padding:2rem 0}
 .footer-grid{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;flex-wrap:wrap}
@@ -108,3 +108,12 @@ h3{font-size:1.25rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media(max-width:600px){.language-menu{position:static}.language-menu nav{left:1rem;right:1rem;top:calc(100% + .3rem);min-width:0}}
+
+.brew-command{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.9rem 0}
+.copy-command{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:.6rem .85rem;font:inherit;font-size:.9rem;font-weight:650;min-height:44px;min-inline-size:4.5rem;cursor:pointer}
+.copy-command:hover{background:var(--soft)}
+.copy-command[hidden]{display:none}
+.copy-status:empty{display:none}
+.copy-status{margin:.45rem 0;color:var(--muted);font-size:.85rem}
+
+.copy-status.is-success{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

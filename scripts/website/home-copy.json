@@ -54,7 +54,10 @@
     "download_title": "下载静隐",
     "download_desc": "静隐可免费使用并采用 MIT 开源许可证。",
     "download_dmg": "下载 DMG",
-    "source_label": "查看源码"
+    "source_label": "查看源码",
+    "brew_copy": "复制",
+    "brew_copied": "已复制",
+    "brew_copy_fail": "自动复制失败，已选中命令，请手动复制。"
   },
   "en": {
     "page_title": "Quitty — Automatically quit Mac apps when their last window closes",
@@ -111,7 +114,10 @@
     "download_title": "Download Quitty",
     "download_desc": "Quitty is free and open source under the MIT license.",
     "download_dmg": "Download DMG",
-    "source_label": "View source"
+    "source_label": "View source",
+    "brew_copy": "Copy",
+    "brew_copied": "Copied",
+    "brew_copy_fail": "Could not copy automatically. The command is selected; copy it manually."
   },
   "de": {
     "page_title": "Quitty – Mac-Apps nach dem Schließen des letzten Fensters beenden",
@@ -168,7 +174,10 @@
     "download_title": "Quitty laden",
     "download_desc": "Kostenlos und quelloffen unter der MIT-Lizenz.",
     "download_dmg": "DMG laden",
-    "source_label": "Quellcode"
+    "source_label": "Quellcode",
+    "brew_copy": "Kopieren",
+    "brew_copied": "Kopiert",
+    "brew_copy_fail": "Automatisches Kopieren nicht möglich. Der Befehl ist markiert; bitte manuell kopieren."
   },
   "es": {
     "page_title": "Quitty – Cierra apps de Mac al cerrar su última ventana",
@@ -225,7 +234,10 @@
     "download_title": "Descarga Quitty",
     "download_desc": "Gratis y de código abierto con licencia MIT.",
     "download_dmg": "Descargar DMG",
-    "source_label": "Ver código fuente"
+    "source_label": "Ver código fuente",
+    "brew_copy": "Copiar",
+    "brew_copied": "Copiado",
+    "brew_copy_fail": "No se pudo copiar automáticamente. El comando está seleccionado; cópialo manualmente."
   },
   "fr": {
     "page_title": "Quitty – Quitter automatiquement une app Mac après sa dernière fenêtre",
@@ -282,7 +294,10 @@
     "download_title": "Télécharger Quitty",
     "download_desc": "Gratuit et open source sous licence MIT.",
     "download_dmg": "Télécharger le DMG",
-    "source_label": "Code source"
+    "source_label": "Code source",
+    "brew_copy": "Copier",
+    "brew_copied": "Copié",
+    "brew_copy_fail": "Copie automatique impossible. La commande est sélectionnée ; copiez-la manuellement."
   },
   "ja": {
     "page_title": "Quitty — Macで最後のウインドウを閉じたアプリを自動終了",
@@ -339,7 +354,10 @@
     "download_title": "Quittyをダウンロード",
     "download_desc": "MITライセンスの無料オープンソースアプリです。",
     "download_dmg": "DMGをダウンロード",
-    "source_label": "ソースコード"
+    "source_label": "ソースコード",
+    "brew_copy": "コピー",
+    "brew_copied": "コピー済み",
+    "brew_copy_fail": "自動コピーできませんでした。選択されたコマンドを手動でコピーしてください。"
   },
   "ko": {
     "page_title": "Quitty — Mac에서 마지막 창을 닫으면 앱 자동 종료",
@@ -396,7 +414,10 @@
     "download_title": "Quitty 다운로드",
     "download_desc": "MIT 라이선스의 무료 오픈 소스 도구입니다.",
     "download_dmg": "DMG 다운로드",
-    "source_label": "소스 코드"
+    "source_label": "소스 코드",
+    "brew_copy": "복사",
+    "brew_copied": "복사됨",
+    "brew_copy_fail": "자동 복사하지 못했습니다. 선택된 명령어를 직접 복사해 주세요."
   },
   "pt-BR": {
     "page_title": "Quitty – Encerre apps no Mac ao fechar a última janela",
@@ -453,7 +474,10 @@
     "download_title": "Baixar Quitty",
     "download_desc": "Gratuito e de código aberto sob a licença MIT.",
     "download_dmg": "Baixar DMG",
-    "source_label": "Ver código-fonte"
+    "source_label": "Ver código-fonte",
+    "brew_copy": "Copiar",
+    "brew_copied": "Copiado",
+    "brew_copy_fail": "Não foi possível copiar automaticamente. O comando está selecionado; copie-o manualmente."
   },
   "zh-Hant": {
     "page_title": "靜隱 Quitty - Mac 關閉最後一個視窗後自動結束 App",
@@ -510,6 +534,9 @@
     "download_title": "下載靜隱",
     "download_desc": "免費使用，採用 MIT 開放原始碼授權。",
     "download_dmg": "下載 DMG",
-    "source_label": "查看原始碼"
+    "source_label": "查看原始碼",
+    "brew_copy": "複製",
+    "brew_copied": "已複製",
+    "brew_copy_fail": "自動複製失敗，已選取指令，請手動複製。"
   }
 }

@@ -39,28 +39,7 @@ LANGUAGES = {
 }
 CANONICAL = {route: SITE + ("/" if route == "zh" else f"/{route}/") for route in LANGUAGES}
 
-# The root is the canonical Simplified Chinese homepage. Never redirect it
-# based on navigator language or stored preferences: Google must render the
-# same Chinese content as users at this URL. Explicit old ?lang links remain
-# supported, and visitors choose another language using normal links.
-ROOT_ROUTING = """<script>
-        (() => {
-            const url = new URL(location.href);
-            const supported = new Set(@ROUTES@);
-            const normalize = (locale) => {
-                const tag = (locale ?? "").trim().toLowerCase().replace(/_/g, "-");
-                if (/^zh-(hant|tw|hk|mo)(-|$)/.test(tag)) return "zh-hant";
-                const primary = tag.split("-")[0];
-                if (primary === "pt") return "pt-br";
-                return supported.has(primary) ? primary : null;
-            };
-            const query = normalize(url.searchParams.get("lang"));
-            if (!query) return;
-            url.pathname = query === "zh" ? "/" : "/" + query + "/";
-            url.searchParams.delete("lang");
-            location.replace(url.href);
-        })();
-    </script>"""
+# Root routing is handled by website-language.js; static canonical content remains Simplified Chinese.
 
 def render(route, root_fallback=False):
     source = (HERE / "home.html.in").read_text()
@@ -125,11 +104,9 @@ def render(route, root_fallback=False):
     source = source.replace('<!-- HOME_GUIDES -->', f'/{route}/guides/')
     source = source.replace('<!-- HOME_QUIT_GUIDE -->', f'/{route}/quit-on-last-window/')
     source = source.replace('<!-- HOME_KEEP_GUIDE -->', f'/{route}/keep-apps-running/')
-    if root_fallback:
-        source = source.replace('<!-- HOME_LEGACY_ROUTING -->', ROOT_ROUTING.replace("@ROUTES@", json.dumps(list(LANGUAGES))))
-    else:
-        source = source.replace('    <!-- HOME_LEGACY_ROUTING -->\n', '')
     source = source.replace('href="/zh/guides/" data-i18n="nav_guides"', f'href="/{route}/guides/" data-i18n="nav_guides"')
+    source = source.replace("<!-- BREW_COPY_SUCCESS -->", escape(copy["brew_copied"], quote=True))
+    source = source.replace("<!-- BREW_COPY_FAILURE -->", escape(copy["brew_copy_fail"], quote=True))
     note = (f'<p><strong>{escape(copy["note_label"])}</strong> {escape(copy["note_text"])} '
             f'<a href="https://github.com/chentao1006/quitty/issues">{escape(copy["note_link"])}</a></p>')
     source = source.replace('<!-- HOME_NOTE -->', note)

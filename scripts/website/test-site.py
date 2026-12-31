@@ -56,7 +56,8 @@ for p,d in docs.items():
         target=local(alt_url);assert target in docs,(p,alt_url)
         assert d.canonical[0] in docs[target].alt.values(),(p,alt_url)
     if p.parent==ROOT or p.parent.parent==ROOT and p.parent.name in ROUTES and p.name=='index.html':
-        assert '<svg class="language-globe"' in s and 'dismissLanguageMenu' in s and 'pointerdown' in s and 'Escape' in s,p
+        assert '<svg class="language-globe"' in s and '/website-language.js?v=20261231-manual-v2' in s,p
+        assert 'brew install --cask chentao1006/tap/quitty' in s and 'data-copy-command' in s and 'data-copy-success=' in s and 'data-copy-failure=' in s,p
         assert '▾</summary>' not in s and '▼</summary>' not in s,p
         assert len(d.alt)==10 and len(d.json)==1 and d.json[0]['@type']=='SoftwareApplication',p
         assert d.json[0]['url']==d.canonical[0] and d.json[0]['offers']['price']=='0'
@@ -66,7 +67,11 @@ for url in urls:
     assert local(url).is_file(),url
 # Canonical paths must remain stable for crawlers with any browser locale.
 root=ROOT/'index.html'
+js=(ROOT/'website-language.js').read_text()
+assert 'quitty-language-manual-v2' in js and 'navigator.languages' in js and 'dismissLanguageMenu' in js
+assert 'localStorage.getItem("lang")' not in js and 'navigator.clipboard.writeText(value)' in js
 assert 'navigator.language' not in root.read_text() and 'localStorage.getItem("lang")' not in root.read_text()
+assert '<html lang="zh-Hans">' in root.read_text() and '关闭最后一个窗口' in root.read_text(), 'static root must remain Chinese'
 assert docs[root].canonical==[SITE+'/'] and docs[ROOT/'en/index.html'].canonical==[SITE+'/en/']
 assert 'href="/zh/"' not in ''.join(p.read_text() for p in pages)
 assert SITE+'/zh/' not in urls

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
     <!-- HOME_METADATA -->
-    <!-- HOME_LEGACY_ROUTING -->
-    <link rel="stylesheet" href="/index.css?v=20261231-language">
+    <script defer src="/website-language.js?v=20261231-manual-v2"></script>
+    <link rel="stylesheet" href="/index.css?v=20261231-language-copy">
 </head>
 <body>
     <header class="navbar">
@@ -101,7 +101,7 @@
         <section id="download" class="download">
             <div class="container download-grid">
                 <div><h2 data-i18n="download_title">下载静隐</h2><p data-i18n="download_desc">免费、开源，macOS 工具。</p><a class="btn btn-primary btn-large" href="https://github.com/chentao1006/Quitty/releases/latest/download/Quitty.dmg" data-i18n="download_dmg">下载 DMG</a></div>
-                <div class="install-card"><h3>Homebrew</h3><code>brew install --cask chentao1006/tap/quitty</code><p><a href="https://github.com/chentao1006/Quitty/releases/latest" data-i18n="release_label">最新版本</a> · <a href="https://github.com/chentao1006/Quitty" data-i18n="source_label">查看源码</a></p></div>
+                <div class="install-card"><h3>Homebrew</h3><div class="brew-command"><code id="brew-command">brew install --cask chentao1006/tap/quitty</code><button type="button" class="copy-command" data-copy-command data-copy-success="<!-- BREW_COPY_SUCCESS -->" data-copy-failure="<!-- BREW_COPY_FAILURE -->" hidden data-i18n="brew_copy">复制</button></div><p class="copy-status" role="status" aria-live="polite"></p><p><a href="https://github.com/chentao1006/Quitty/releases/latest" data-i18n="release_label">最新版本</a> · <a href="https://github.com/chentao1006/Quitty" data-i18n="source_label">查看源码</a></p></div>
             </div>
         </section>
 
@@ -114,28 +114,6 @@
             <small data-i18n="footer_copy">&copy; 2026 Quitty.</small>
         </div>
     </footer>
-    <script>
-        document.querySelectorAll(".language-menu a[data-choice]").forEach(link => {
-            link.addEventListener("click", event => {
-                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-                try { localStorage.setItem("lang", link.dataset.choice); } catch {}
-            });
-        });
-        const dismissLanguageMenu = event => {
-            document.querySelectorAll('details.language-menu[open]').forEach(menu => {
-                if (!menu.contains(event.target)) menu.open = false;
-            });
-        };
-        document.addEventListener("pointerdown", dismissLanguageMenu, true);
-        document.addEventListener("click", dismissLanguageMenu, true);
-        document.addEventListener("keydown", event => {
-            if (event.key !== "Escape") return;
-            document.querySelectorAll('details.language-menu[open]').forEach(menu => {
-                menu.open = false;
-                menu.querySelector("summary")?.focus();
-            });
-        });
-    </script>
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f02cedaee76c4ceea7fa699953e94a4d"}'></script>
 <!-- End Cloudflare Web Analytics -->
