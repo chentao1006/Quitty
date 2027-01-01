@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stories | Quitty</title><meta name="description" content="Practical ideas for your Mac.">
+<title>Blog | Quitty</title><meta name="description" content="Practical ideas for your Mac.">
 <link rel="canonical" href="https://quitty.ct106.com/blog/en/">
 <link rel="alternate" hreflang="en" href="https://quitty.ct106.com/blog/en/">
 <link rel="alternate" hreflang="zh-Hans" href="https://quitty.ct106.com/blog/zh/">
-<link rel="icon" href="/icon_1024.png"><link rel="stylesheet" href="/guides.css"><link rel="stylesheet" href="/blog/site.css">
+<link rel="icon" href="/icon_1024.png"><link rel="stylesheet" href="/guides.css"><link rel="stylesheet" href="/blog/site.css?v=20270101-layout3">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Quitty">
-<meta property="og:title" content="Quitty – Stories">
+<meta property="og:title" content="Quitty – Blog">
 <meta property="og:description" content="Practical ideas for your Mac.">
 <meta property="og:url" content="https://quitty.ct106.com/blog/en/">
 <meta property="og:image" content="https://quitty.ct106.com/share-app-icon.png">
@@ -18,21 +18,19 @@
 <meta property="og:image:alt" content="Quitty app icon">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Quitty – Stories">
+<meta name="twitter:title" content="Quitty – Blog">
 <meta name="twitter:description" content="Practical ideas for your Mac.">
 <meta name="twitter:image" content="https://quitty.ct106.com/share-app-icon.png">
 <meta name="twitter:image:alt" content="Quitty app icon">
 <link rel="image_src" href="https://quitty.ct106.com/share-app-icon.png">
 <script defer src="/website-language.js?v=20261231-manual-v2"></script>
 </head>
-<body class="story-page"><header class="story-nav"><div class="story-shell"><a class="story-brand" href="/en/"><img src="/icon_1024.png" alt="" width="34" height="34">Quitty</a>
-<nav class="story-links" aria-label="Home"><a href="/en/">Home</a><a href="/en/guides/">Guides</a><a aria-current="page" href="/blog/en/">Stories</a><a href="https://github.com/chentao1006/quitty/releases/latest">Download</a></nav></div></header>
-<main class="story-content"><div><p class="story-kicker"><a class="story-eyebrow" href="/blog/en/">Quitty · Stories</a></p>
-<h1>Stories</h1><p class="story-deck">Practical ideas for your Mac.</p>
-<p class="story-language"><a href="/blog/zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></p>
+<body class="story-page"><header class="story-nav"><div class="story-shell"><a class="story-brand" href="/en/"><img src="/icon_1024.png" alt="" width="36" height="36">Quitty</a><nav class="story-links"><a href="/en/#features">Features</a><a href="/en/#how-it-works">How it works</a><a href="/en/guides/">Guides</a><a aria-current="page" href="/blog/en/">Blog</a><details class="language-menu"><summary class="btn-lang" aria-label="Language: English"><svg class="language-globe" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>English</summary><div class="story-languages"><a href="/blog/en/" lang="en" hreflang="en" aria-current="page">English</a><a href="/blog/zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details></nav></div></header>
+<main class="story-content story-listing"><div><h1>Blog</h1><p class="story-deck">Practical ideas for your Mac.</p>
+
 <!-- BLOG-POSTS-START -->
 <section class="story-card"><time datetime="2027-01-01">2027-01-01</time><h2><a href="/blog/en/give-yourself-a-few-seconds/">Give yourself a few seconds to change your mind</a></h2><p class="story-summary">Sometimes the red close button is followed by an immediate change of mind. You may have finished reading a PDF, closed its viewer and then remembered a number you still need to check. Quitty can leave a configurable pause between the last window closing and the application quitting. In this article, we explain how to pick a delay between zero and sixty seconds, how reopening a window during that delay cancels a pending quit, and why the actual exit still depends on system permissions and one final window check. We also look at the Recently Quit menu and its Reopen action, which launches an app again but is not an undo button and cannot promise to recover unsaved work. A short delay suits a viewer you open only briefly; a longer interval is useful if you often return to a document. Background utilities that must continue syncing or playing should be excluded from automatic quitting altogether. This practical approach reduces needless relaunches without treating a closed window as proof that all work is complete.</p></section>
 <!-- BLOG-POSTS-END -->
-<section class="story-card"><h2><a href="/blog/en/close-or-keep/">A closed window doesn’t always mean you’re done</a></h2><p class="story-summary">On macOS, clicking a window’s red close button is not the same as quitting an application. Closing a PDF viewer after reading a document may mean you are finished, while closing the settings window of a file sync client may simply put its interface out of the way. This article uses those two situations to explain the central idea behind Quitty: apply automatic quitting selectively instead of forcing every application to exit. We describe how inclusion and exclusion rules let you distinguish apps that only need to run while you are using them from background helpers that must stay active. Quitty needs the macOS Accessibility permission to observe windows and skips hidden apps rather than interpreting their hidden state as a closed window. Because individual apps may report windows differently, start with one obvious candidate and check what happens after closing its last window. The goal is to remove a repetitive cleanup step while leaving essential background work alone, not to make the Dock empty at any cost.</p></section></div></main>
+<section class="story-card"><time datetime="2026-12-24">2026-12-24</time><h2><a href="/blog/en/close-or-keep/">A closed window doesn’t always mean you’re done</a></h2><p class="story-summary">On macOS, clicking a window’s red close button is not the same as quitting an application. Closing a PDF viewer after reading a document may mean you are finished, while closing the settings window of a file sync client may simply put its interface out of the way. This article uses those two situations to explain the central idea behind Quitty: apply automatic quitting selectively instead of forcing every application to exit. We describe how inclusion and exclusion rules let you distinguish apps that only need to run while you are using them from background helpers that must stay active. Quitty needs the macOS Accessibility permission to observe windows and skips hidden apps rather than interpreting their hidden state as a closed window. Because individual apps may report windows differently, start with one obvious candidate and check what happens after closing its last window. The goal is to remove a repetitive cleanup step while leaving essential background work alone, not to make the Dock empty at any cost.</p></section></div></main>
 <footer class="story-foot"><div class="story-shell"><a href="/en/">Quitty · Home</a></div></footer>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f02cedaee76c4ceea7fa699953e94a4d"}'></script></body></html>

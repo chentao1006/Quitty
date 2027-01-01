@@ -94,7 +94,7 @@ def render(route, root_fallback=False):
     source = source.replace('<html lang="zh-CN">', f'<html lang="{lang}">', 1)
     source = source.replace('<!-- HOME_METADATA -->', "\n    ".join(metadata))
     source = source.replace('<!-- HOME_LANGUAGE_LINK -->', switch)
-    story_label={'en':'Stories','zh':'文章','zh-hans':'文章','zh-hant':'文章','de':'Artikel','es':'Artículos','fr':'Articles','it':'Articoli','ja':'読みもの','ko':'스토리','pt-br':'Artigos'}[route]
+    story_label={'en':'Blog','zh':'博客','zh-hans':'博客','zh-hant':'部落格','de':'Blog','es':'Blog','fr':'Blog','it':'Blog','ja':'ブログ','ko':'블로그','pt-br':'Blog'}[route]
     story_lang='zh' if route in ('zh','zh-hant') else 'en'
     story_tag='zh-Hans' if route in ('zh','zh-hant') else 'en'
     story_link=f'<a class="nav-guides" href="/blog/{story_lang}/" hreflang="{story_tag}">{story_label}</a>'
