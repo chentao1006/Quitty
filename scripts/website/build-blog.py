@@ -2,6 +2,7 @@
 """Add data-driven editorial pages; retain the established layout and first article."""
 from pathlib import Path
 from html import escape
+from blog_schema import add_blog_schema
 import re,json
 ROOT=Path(__file__).resolve().parents[2]
 HOST='https://quitty.ct106.com'
@@ -99,4 +100,9 @@ for lang in ('zh','en'):
             if slug=='close-or-keep/' and 'datetime="2026-12-24"' not in html:
                 html=html.replace(' · 博客</a></p>',' · 博客</a> · <time datetime="2026-12-24">2026-12-24</time></p>').replace(' · Blog</a></p>',' · Blog</a> · <time datetime="2026-12-24">2026-12-24</time></p>')
             html=re.sub(r'(<div class="story-more">.*?)<a href="https://github.com/chentao1006/quitty/releases/latest">.*?</a>(</div>)',r'\1\2',html,count=1,flags=re.S)
+        if listing:
+            desc = ('了解如何用静隐管理 macOS 应用的自动退出、关闭窗口后的延迟和后台任务例外。' if lang == 'zh' else 'Practical guides to quitting Mac apps with Quitty, choosing exit delays, and keeping important background processes running.')
+            for attr in ('name="description"', 'property="og:description"', 'name="twitter:description"'):
+                html=re.sub(r'(<meta '+attr+r' content=")[^"]*(")',lambda m:m[1]+escape(desc,quote=True)+m[2],html,count=1)
+        html=add_blog_schema(html, brand, HOST+route, f'{HOST}/blog/{lang}/', '首页' if lang=='zh' else 'Home', blog_title)
         file.write_text(html)
