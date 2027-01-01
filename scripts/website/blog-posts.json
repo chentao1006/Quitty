@@ -30,7 +30,8 @@
           "无窗口且仍符合规则：检查后退出"
         ],
         "caption": "功能示意：延迟并不是强制倒计时，静隐仍会检查应用当前状态。",
-        "more": "了解关闭最后窗口后退出的规则"
+        "more": "了解关闭最后窗口后退出的规则",
+        "list_summary": "用完一个文档查看器，关掉最后一个窗口，却突然想起刚才遗漏了一个数字，这时如果应用已经退出，就需要再启动一次。静隐的退出延迟可以为这种日常的小反悔留出空间：在设置中选取零到六十秒的间隔，关闭最后一个窗口后，应用仍需经过窗口和权限检查才会退出。如果等待期间又打开窗口，待执行的退出会被取消。本文介绍怎样根据不同应用的使用频率选择合理的延时、怎样从菜单栏的最近退出记录重新打开应用，以及为什么依赖同步、播放或后台任务的软件更适合排除在自动退出规则之外，而不应只靠延迟保护。重新打开并不是撤销操作，也不能保证恢复没有保存的内容；目标只是减少重复启动与不必要的清理步骤。"
       },
       "en": {
         "title": "Give yourself a few seconds to change your mind",
@@ -59,7 +60,8 @@
           "No windows and still eligible: quit after final checks"
         ],
         "caption": "Illustration: a delay is not a forced countdown; Quitty checks current app state.",
-        "more": "Read the guide on quitting after the last window closes"
+        "more": "Read the guide on quitting after the last window closes",
+        "list_summary": "Sometimes the red close button is followed by an immediate change of mind. You may have finished reading a PDF, closed its viewer and then remembered a number you still need to check. Quitty can leave a configurable pause between the last window closing and the application quitting. In this article, we explain how to pick a delay between zero and sixty seconds, how reopening a window during that delay cancels a pending quit, and why the actual exit still depends on system permissions and one final window check. We also look at the Recently Quit menu and its Reopen action, which launches an app again but is not an undo button and cannot promise to recover unsaved work. A short delay suits a viewer you open only briefly; a longer interval is useful if you often return to a document. Background utilities that must continue syncing or playing should be excluded from automatic quitting altogether. This practical approach reduces needless relaunches without treating a closed window as proof that all work is complete."
       }
     }
   }

@@ -76,3 +76,19 @@ assert docs[root].canonical==[SITE+'/'] and docs[ROOT/'en/index.html'].canonical
 assert 'href="/zh/"' not in ''.join(p.read_text() for p in pages)
 assert SITE+'/zh/' not in urls
 print(f'PASS: {len(pages)} pages, {len(urls)} sitemap URLs, all local links, OG, canonicals, reciprocal language alternates, 10 structured-data homepages')
+
+# Every blog listing has a substantial localized summary and every article has both install routes.
+import re, html
+for lang in ('zh','en'):
+    listing=(ROOT/'blog'/lang/'index.html').read_text()
+    summaries=re.findall(r'<p class="story-summary">(.*?)</p>',listing,re.S)
+    articles=list((ROOT/'blog'/lang).glob('*/index.html'))
+    assert len(summaries)==len(articles),(lang,len(summaries),len(articles))
+    for summary in summaries:
+        assert (len(re.findall(r'[\u4e00-\u9fff]',summary))>=200 if lang=='zh' else len(summary.split())>=150),(lang,summary)
+    for article in articles:
+        body=article.read_text()
+        cta=body.split('<section class="story-download">')[1].split('</section>',1)[0]
+        assert 'Quitty.dmg' in cta and 'brew install --cask chentao1006/tap/quitty' in cta and 'data-copy-command' in cta
+        assert '</section></article></main>' in body
+print("PASS: localized blog summaries and download CTA")
