@@ -84,7 +84,7 @@ for lang in ('zh','en'):
         header=f'<header class="story-nav"><div class="story-shell"><a class="story-brand" href="{route}"><img src="/icon_1024.png" alt="" width="36" height="36">{brand}</a><nav class="story-links"><a href="{route}#features">{labels[0]}</a><a href="{route}#how-it-works">{labels[1]}</a><a href="/{lang}/guides/">{labels[2]}</a><a aria-current="page" href="/blog/{lang}/">{blog_title}</a>{menu}</nav></div></header>'
         html=file.read_text()
         html=re.sub(r'<header class="story-nav">.*?</header>',lambda _:header,html,flags=re.S,count=1)
-        html=re.sub(r'href="/blog/site.css(?:\?[^"]*)?"','href="/blog/site.css?v=20270101-layout3"',html)
+        html=re.sub(r'href="/blog/site.css(?:\?[^"]*)?"','href="/blog/site.css?v=20270101-layout4"',html)
         html=re.sub(r'<main class="story-content(?: story-listing| story-detail)?">','<main class="story-content '+('story-listing' if listing else 'story-detail')+'">',html)
         # Remove the redundant inline language picker; the same links are now in the top navigation.
         html=re.sub(r'<p class="story-language">.*?</p>','',html,flags=re.S)

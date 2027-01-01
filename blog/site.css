@@ -32,3 +32,5 @@
 .story-languages a{display:block;padding:8px 10px;border-radius:8px;font-size:14px}
 .story-languages a[aria-current],.story-languages a:hover{background:var(--soft);text-decoration:none}
 @media(max-width:600px){.story-content{width:calc(100% - 32px);padding:28px 0 48px}.story-content h1{margin-bottom:20px}.story-card,.story-download{padding:16px}.story-card h2{font-size:20px}.story-nav .story-shell{gap:8px;min-height:64px}.story-links{gap:8px 12px}.story-links>a[href*="#"]{display:none}}
+.story-brand img{display:block;border-radius:9px}
+.story-download-button{min-height:40px;padding:.55rem 1rem}
