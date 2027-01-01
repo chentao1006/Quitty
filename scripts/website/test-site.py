@@ -36,7 +36,7 @@ def local(url):
 def parse(path):
     d=Doc();d.feed(path.read_text());return d
 pages=[ROOT/'index.html']+[ROOT/route/'index.html' for route in ROUTES]+[ROOT/route/k/'index.html' for route in ROUTES for k in ['guides','quit-on-last-window','keep-apps-running']]+list(ROOT.glob('blog/**/index.html'))
-assert len(pages)==41
+assert len(pages)==37+len(list(ROOT.glob('blog/**/index.html')))
 docs={p:parse(p) for p in pages}
 sitemap=ET.parse(ROOT/'sitemap.xml')
 urls=[x.text for x in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]

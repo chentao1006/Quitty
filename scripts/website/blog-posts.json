@@ -1,0 +1,66 @@
+[
+  {
+    "slug": "give-yourself-a-few-seconds",
+    "date": "2027-01-01",
+    "locales": {
+      "zh": {
+        "title": "关掉窗口后，给自己留几秒反悔的时间",
+        "summary": "在最后一个窗口关闭和应用退出之间留一点余量，偶尔想起遗漏的事情时不用急着重新启动。",
+        "sections": [
+          [
+            "红色关闭按钮之后",
+            "静隐（Quitty）是一款 Mac 小工具，可以在符合规则的应用关闭最后一个窗口后退出它。有时我们关掉文件查看器，几秒后才想起还要核对一个数字。与其要求每次都立刻退出，不如预留一个简短的缓冲时间。"
+          ],
+          [
+            "设置适合自己的退出延迟",
+            "静隐的设置中有“退出延迟”滑块，可在 0 到 60 秒之间选择。比如设为 10 秒，让关闭窗口和退出应用之间留一点间隔。延迟内如果应用重新出现窗口，原来的退出任务会被取消；实际退出仍需要系统权限及最后窗口检查，因此不保证在某一秒准确完成。"
+          ],
+          [
+            "已经退出了怎么办？",
+            "如果菜单栏图标已启用，静隐的“最近退出”列表会呈现最近退出的应用。在相应菜单中可以选择“重新打开”。它是重新启动应用的入口，不是撤销所有操作，也不承诺恢复未保存的文稿或窗口。"
+          ],
+          [
+            "找到自己的节奏",
+            "只需要迅速打开又关闭的查看器，可以从短一点的延迟开始。经常回头核对的应用，稍长一点更从容；需要后台运行或播放的应用则应排除自动退出，不要只依赖延迟。"
+          ]
+        ],
+        "steps": [
+          "关闭最后一个窗口",
+          "延迟内重新打开窗口：取消待退出任务",
+          "无窗口且仍符合规则：检查后退出"
+        ],
+        "caption": "功能示意：延迟并不是强制倒计时，静隐仍会检查应用当前状态。",
+        "more": "了解关闭最后窗口后退出的规则"
+      },
+      "en": {
+        "title": "Give yourself a few seconds to change your mind",
+        "summary": "Leave a little room between closing the last window and quitting the app, so reopening a document doesn’t always require a fresh launch.",
+        "sections": [
+          [
+            "After the red close button",
+            "Quitty is a Mac utility that can quit eligible apps when their last window closes. Sometimes you close a document viewer, then remember a detail you still need to check. Instead of immediately quitting every time, leave a short buffer."
+          ],
+          [
+            "Choose a delay that fits your workflow",
+            "Quitty’s settings include a Quit delay slider from 0 to 60 seconds. Ten seconds, for example, leave a small gap between closing the window and quitting the app. If a new window appears while a quit is pending, the scheduled operation is canceled. The final window checks and system permissions still apply, so the app may not quit at an exact second."
+          ],
+          [
+            "What if the app has already quit?",
+            "With the menu bar icon enabled, Recently Quit lists apps that Quitty has recently closed. Choose Reopen from the relevant submenu to launch one again. That is a convenient launch shortcut, not an undo mechanism or a promise that unsaved documents or windows will be restored."
+          ],
+          [
+            "Find a rhythm that works",
+            "A viewer you open only briefly may suit a short delay. For apps you often return to, a longer delay can be more comfortable. Keep apps that need to play or work in the background out of automatic quitting instead of relying on the delay alone."
+          ]
+        ],
+        "steps": [
+          "Close the last window",
+          "Open a new window during the delay: cancel the pending quit",
+          "No windows and still eligible: quit after final checks"
+        ],
+        "caption": "Illustration: a delay is not a forced countdown; Quitty checks current app state.",
+        "more": "Read the guide on quitting after the last window closes"
+      }
+    }
+  }
+]
