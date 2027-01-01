@@ -57,7 +57,10 @@
 
 "alert_perm_title" = "需要輔助使用權限";
 "alert_perm_msg" = "「靜隱」需要輔助使用權限才能偵測 App 視窗何時關閉。\n\n請前往「系統設定」→「隱私權與安全性」→「輔助使用」授予權限，然後再次按一下「靜隱」。";
-"permission_override_steps" = "1. 在「系統與 App 保護覆寫」視窗中，按左下角的「＋」，從「應用程式」加入「靜隱」。\n2. 在選取「靜隱」可控制的 App 的視窗中，按左下角的「覆寫系統保護」。\n3. 系統要求確認全部 5 項才能繼續。依序按每項右側的「好」，再按左下角的允許按鈕。\n\n靜隱僅用這項權限偵測視窗狀態，以便依你的設定自動結束 App。我們不會將這項權限用於任何其他用途。";
+"app_control_access" = "App 控制權限";
+"access_all_apps" = "所有 App";
+"access_selected_apps" = "部分 App";
+"permission_app_control_steps" = "1. 點選「打開系統設定」，再按「＋」加入靜隱。\n2. 如需管理所有 App，請選擇「覆寫系統保護」，閱讀系統警告後確認。\n\n靜隱僅偵測視窗狀態並正常結束 App。";
 "btn_open_settings" = "開啟系統設定";
 "btn_done" = "完成";
 "btn_ignore" = "忽略";

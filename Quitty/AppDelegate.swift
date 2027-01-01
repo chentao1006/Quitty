@@ -83,6 +83,102 @@ extension InputStream {
     }
 }
 
+// All analytical payloads originate here. Never pass process names, paths,
+// bundle IDs, window titles, logs, or arbitrary error descriptions.
+enum QuittyAnalytics {
+    enum Event: String, CaseIterable {
+        case app_launched
+        case app_daily_active
+        case feedback_undone
+        case accessibility_requested
+        case accessibility_granted
+        case accessibility_guide_opened
+        case accessibility_settings_opened
+        case settings_opened
+        case settings_general_opened
+        case settings_apps_opened
+        case settings_history_opened
+        case settings_data_opened
+        case settings_about_opened
+        case launch_hidden_enabled
+        case launch_hidden_disabled
+        case menu_bar_enabled
+        case menu_bar_disabled
+        case app_list_added
+        case app_list_removed
+        case language_changed
+        case icloud_sync_enabled
+        case icloud_sync_disabled
+        case launch_at_login_enabled
+        case launch_at_login_disabled
+        case launch_at_login_failed
+        case history_cleared
+        case logs_cleared
+        case logs_exported
+        case logs_export_failed
+        case settings_exported
+        case settings_export_failed
+        case settings_imported
+        case settings_import_failed
+        case update_check_requested
+        case app_reopen_requested
+        case app_reopen_failed
+        case manual_quit_request_accepted
+        case manual_quit_request_rejected
+        case auto_quit_request_accepted
+        case auto_quit_request_rejected
+        case auto_quit_completed
+        case auto_quit_unconfirmed
+        case auto_quit_safety_cancelled
+    }
+
+    static var initialized = false
+    static var isEnabled: Bool {
+#if DEBUG
+        return false
+#else
+        return initialized && UserDefaults.standard.bool(forKey: "hasPromptedForAnalytics") && Settings.shared.isAnalyticsEnabled
+#endif
+    }
+
+    static func track(_ event: Event) {
+        guard isEnabled else { return }
+        Aptabase.shared.trackEvent(event.rawValue)
+        Aptabase.shared.flush()
+    }
+
+    static func trackOncePerDay(_ event: Event) {
+        guard isEnabled else { return }
+        let key = "anonymousAnalyticsDay." + event.rawValue
+        let now = Date()
+        if let last = UserDefaults.standard.object(forKey: key) as? Date,
+           Calendar.autoupdatingCurrent.isDate(last, inSameDayAs: now) { return }
+        UserDefaults.standard.set(now, forKey: key)
+        track(event)
+    }
+
+    // Preserve historical event names and allow only the finite, non-content
+    // property values that the app controls.
+    enum FeedbackKind: String { case false_quit, cant_quit }
+    static func trackFeedback(_ kind: FeedbackKind) {
+        guard isEnabled else { return }
+        Aptabase.shared.trackEvent("feedback_reported", with: ["type": kind.rawValue])
+        Aptabase.shared.flush()
+    }
+
+    static func trackFilterMode(_ mode: String) {
+        guard isEnabled, ["includeApps", "excludeApps"].contains(mode) else { return }
+        Aptabase.shared.trackEvent("settings_changed", with: ["mode": mode])
+        Aptabase.shared.flush()
+    }
+
+    static func trackQuitDelay(_ seconds: Int) {
+        guard isEnabled, (0...60).contains(seconds) else { return }
+        Aptabase.shared.trackEvent("settings_changed", with: ["quit_delay": String(seconds)])
+        Aptabase.shared.flush()
+    }
+}
+
 @main
 class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
@@ -119,7 +215,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let windowWatcher = WindowWatcher()
     private var watcherStarted = false
     private var purgeTimer: Timer?
-    private var isAptabaseInitialized = false
     
     // Sparkle updater
     let updaterController: SPUStandardUpdaterController
@@ -134,7 +229,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         URLProtocol.registerClass(AnalyticsNetworkInterceptor.self)
         Settings.shared.log("applicationDidFinishLaunching started")
         
-        // Initialize Aptabase if configuration exists
+#if !DEBUG
+        // Initialize Aptabase if configuration exists. Never enqueue development events.
         if let url = Bundle.main.url(forResource: "analytics", withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -143,7 +239,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let host = config["AptabaseHost"] as? String
             NSLog("QuittyDebug: Found analytics configuration")
             Aptabase.shared.initialize(appKey: appKey, with: InitOptions(host: host))
-            isAptabaseInitialized = true
+            QuittyAnalytics.initialized = true
             NSLog("QuittyDebug: Aptabase initialized")
             
             let defaults = UserDefaults.standard
@@ -161,12 +257,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             
             NSLog("QuittyDebug: isAnalyticsEnabled: \(Settings.shared.isAnalyticsEnabled)")
-            if Settings.shared.isAnalyticsEnabled {
-                NSLog("QuittyDebug: Tracking app_launched")
-                Aptabase.shared.trackEvent("app_launched")
-                Aptabase.shared.flush()
-                NSLog("QuittyDebug: Flushed Aptabase")
-            }
+            QuittyAnalytics.track(.app_launched)
             
             // Kickstart Aptabase polling which might not start if the app doesn't become active (LSUIElement)
             NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
@@ -174,15 +265,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // Also explicitly schedule a flush timer just to be safe
             Timer.scheduledTimer(withTimeInterval: 60.0, repeats: true) { _ in
                 NSLog("QuittyDebug: Periodic flush timer triggered")
-                if Settings.shared.isAnalyticsEnabled {
-                    Aptabase.shared.flush()
-                }
+                if QuittyAnalytics.isEnabled { Aptabase.shared.flush() }
             }
         } else {
             NSLog("QuittyDebug: analytics.json not found or empty.")
             Settings.shared.log("analytics.json not found or empty. Telemetry disabled.")
         }
 
+#endif
         // Setup menu bar icon first so the app is always visible
         setupMenuBar()
         Settings.shared.log("setupMenuBar done, statusItem.isVisible = \(statusItem?.isVisible ?? false)")
@@ -239,6 +329,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !watcherStarted else { return }
         windowWatcher.start()
         watcherStarted = true
+        QuittyAnalytics.track(.accessibility_granted)
         Settings.shared.log("windowWatcher started")
     }
 
@@ -256,10 +347,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidBecomeActive(_ notification: Notification) {
         let authorized = AXIsProcessTrusted()
         
-        // Retry starting watcher if not already started
+        // Re-read authorization when the user returns from System Settings.
+        // A target may have been added or removed without changing global trust.
         if !watcherStarted && authorized {
             Settings.shared.log("Permissions granted! Starting watcher...")
             startWatcher()
+        } else if watcherStarted && authorized {
+            windowWatcher.refreshAllApps()
         }
         
         Settings.shared.objectWillChange.send()
@@ -273,18 +367,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !AXIsProcessTrusted() else { return }
         if !requestedAccessibility {
             requestedAccessibility = true
+            QuittyAnalytics.track(.accessibility_requested)
             let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
             AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
         }
 
-        if #available(macOS 27.3, *) {
-            presentAccessibilityGuide(in: window)
-        } else {
-            // Give older systems time to present the native prompt.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self, weak window] in
-                guard let window else { return }
-                self?.presentAccessibilityGuide(in: window)
-            }
+        // Request once while the settings window is visible. On macOS 27.3
+        // the system may not show a native prompt, so retain the in-app guide.
+        // Neither path grants any permission or prompts for individual targets.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self, weak window] in
+            guard let window else { return }
+            self?.presentAccessibilityGuide(in: window)
         }
     }
 
@@ -292,9 +385,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // A visible settings window can lose focus while the system handles the request.
         guard window.isVisible, !presentedAccessibilityGuide, !AXIsProcessTrusted() else { return }
         presentedAccessibilityGuide = true
+        QuittyAnalytics.track(.accessibility_guide_opened)
         let settings = Settings.shared
         let alert = NSAlert()
-        alert.messageText = settings.localizedString("alert_perm_title")
+        if #available(macOS 27.3, *) {
+            alert.messageText = settings.localizedString("app_control_access")
+        } else {
+            alert.messageText = settings.localizedString("alert_perm_title")
+        }
         alert.informativeText = settings.accessibilityGuidance
         let primary = alert.addButton(withTitle: settings.localizedString("btn_open_settings"))
         alert.addButton(withTitle: settings.localizedString("btn_ignore"))
@@ -318,6 +416,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     static func openAccessibilitySettings() {
+        QuittyAnalytics.track(.accessibility_settings_opened)
+        // The legacy deep link now opens System & App Protection Override
+        // on macOS 27.3 for Quitty. Verified on the installed system.
         let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
         if !NSWorkspace.shared.open(url) {
             NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
@@ -487,8 +588,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func reopenApp(bundleID: String) {
-        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
-            NSWorkspace.shared.open(url)
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID), NSWorkspace.shared.open(url) {
+            QuittyAnalytics.track(.app_reopen_requested)
+        } else {
+            QuittyAnalytics.track(.app_reopen_failed)
         }
     }
 
@@ -504,7 +607,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 bundleID: app.bundleIdentifier,
                 activationPolicy: app.activationPolicy
               ) else { return }
-        app.terminate()
+        QuittyAnalytics.track(app.terminate() ? .manual_quit_request_accepted : .manual_quit_request_rejected)
     }
 
     @objc private func feedbackCantQuit(_ sender: NSMenuItem) {
@@ -579,6 +682,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         guard let window = settingsWindowController?.window else { return }
         if !window.isVisible {
+            QuittyAnalytics.track(.settings_opened)
             presentedAccessibilityGuide = false
         }
         settingsWindowController?.showWindow(self)
@@ -625,12 +729,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func performDailyPurge() {
         Settings.shared.log("Starting scheduled daily resource purge...")
 
-        // This heartbeat intentionally does not follow the anonymous analytics preference.
-        // It records one event at midnight while Quitty is running.
-        if isAptabaseInitialized {
-            Aptabase.shared.trackEvent("app_daily_active")
-            Aptabase.shared.flush()
-        }
+        // Daily activity is subject to the same opt-in as every other event.
+        QuittyAnalytics.trackOncePerDay(.app_daily_active)
         
         // 1. Tell the watcher to rebuild everything
         windowWatcher.purgeResources()
@@ -654,6 +754,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Updates
 
     @objc func manualCheckForUpdates(_ sender: Any?) {
+        QuittyAnalytics.track(.update_check_requested)
         updaterController.checkForUpdates(sender)
     }
 

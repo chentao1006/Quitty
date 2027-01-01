@@ -8,7 +8,6 @@
 
 import Cocoa
 import ApplicationServices
-import Aptabase
 
 // These Accessibility constants are defined as C CFSTR() macros in the HIServices
 // headers but don't bridge to Swift automatically. We define them here.
@@ -16,6 +15,16 @@ private let kAXWindowClosedNotification = "AXWindowClosed" as CFString
 private let kAXWindowCreatedNotification = "AXWindowCreated" as CFString
 private let kAXSheetSubrole = "AXSheet"
 private let kAXDrawerSubrole = "AXDrawer"
+
+/// Only an explicit successful array can prove that there are zero windows.
+/// `.noValue`, a missing array, malformed values, and API-denied errors are
+/// unknown, never equivalent to an empty array.
+enum AXWindowCountSafety {
+    static func confirmedCount<Window>(result: AXError, windows: [Window]?, isCounted: (Window) -> Bool) -> Int? {
+        guard result == .success, let windows else { return nil }
+        return windows.filter(isCounted).count
+    }
+}
 
 private class ObserverContext {
     let watcher: WindowWatcher
@@ -65,6 +74,8 @@ class WindowWatcher {
     private var observers: [pid_t: AXObserver] = [:]
     private var observerContexts: [pid_t: ObserverContext] = [:]
     private var pendingQuits: [pid_t: DispatchWorkItem] = [:]
+    // Only used locally to match accepted auto-quit requests to actual termination.
+    private var pendingAutoQuitTelemetry: [pid_t: UUID] = [:]
     private var quitGenerations: [pid_t: Int] = [:] // Incremented when a pending quit is cancelled
     private var finalZeroConfirmations: [pid_t: Int] = [:]
     private var armedPids: Set<pid_t> = [] // Apps that have (or had) at least one window
@@ -228,9 +239,11 @@ class WindowWatcher {
             // 3. For apps still in workspace, check if they are still relevant
             for pid in Array(self.observers.keys) {
                 if let app = NSRunningApplication(processIdentifier: pid),
-                   !Settings.shared.isPotentiallyRelevant(bundlePath: app.bundleURL?.path, bundleID: app.bundleIdentifier, activationPolicy: app.activationPolicy) {
+                   (!Settings.shared.isPotentiallyRelevant(bundlePath: app.bundleURL?.path, bundleID: app.bundleIdentifier, activationPolicy: app.activationPolicy) || !AppControlPermission.canControl(app)) {
                     Settings.shared.log("Cleaning up observer for \(app.localizedName ?? "app") - no longer in target list")
                     self.removeObserverForPid(pid)
+                    self.armedPids.remove(pid)
+                    self.quitGenerations[pid, default: 0] += 1
                     self.lastHookTimes.removeValue(forKey: pid)
                 }
             }
@@ -372,6 +385,10 @@ class WindowWatcher {
             // Only periodically check apps we are already watching and that are NOT active
             let pid = app.processIdentifier
             if observers[pid] != nil && !app.isActive && !app.isHidden {
+                guard AppControlPermission.canControl(app) else {
+                    stopWatchingUnavailableApp(pid: pid)
+                    continue
+                }
                 if let cooldownUntil = periodicCheckCooldowns[pid], cooldownUntil > now {
                     continue
                 }
@@ -436,6 +453,9 @@ class WindowWatcher {
         let pid = app.processIdentifier
         
         DispatchQueue.main.async {
+            if self.pendingAutoQuitTelemetry.removeValue(forKey: pid) != nil {
+                QuittyAnalytics.track(.auto_quit_completed)
+            }
             // Remove from observers and cleanup
             if let observer = self.observers.removeValue(forKey: pid) {
                 CFRunLoopRemoveSource(
@@ -488,10 +508,11 @@ class WindowWatcher {
             return
         }
 
+        // A global grant supports every eligible app, including future apps.
+        // With a scoped grant, apps outside the OS-approved set are untouched.
+        // This preflight never prompts and is intentionally not cached.
+        guard AppControlPermission.canControl(app) else { return }
         Settings.shared.log("Attempting to watch Target App: \(appName) (PID: \(pid))")
-
-        // Initial check: if app already has windows, arm it immediately
-        checkInitialWindows(pid: pid)
 
         // Create AX element for the target app
         let axApp = AXUIElementCreateApplication(pid)
@@ -546,6 +567,9 @@ class WindowWatcher {
 
         observers[pid] = obs
         lastHookTimes[pid] = Date()
+        // Arm only after successful observer installation and a confirmed
+        // window list; failed subscriptions never leave stale armed PIDs.
+        checkInitialWindows(pid: pid)
         Settings.shared.log("--- Currently watching: \(appName) ---")
     }
 
@@ -558,25 +582,49 @@ class WindowWatcher {
         AXObserverRemoveNotification(observer, axApp, kAXUIElementDestroyedNotification as CFString)
     }
 
+    /// Cancels all outstanding decisions if the system revokes/denies access.
+    /// Workspace activation, a settings change, or the regular maintenance
+    /// refresh can try silently again, subject to a fresh OS preflight.
+    private func stopWatchingUnavailableApp(pid: pid_t) {
+        removeObserverForPid(pid)
+        armedPids.remove(pid)
+        quitGenerations[pid, default: 0] += 1
+        lastHookTimes.removeValue(forKey: pid)
+    }
+
+    private func cancelUncertainQuit(pid: pid_t, accessDenied: Bool) {
+        DispatchQueue.main.async {
+            if accessDenied {
+                self.stopWatchingUnavailableApp(pid: pid)
+            } else {
+                self.pendingQuits[pid]?.cancel()
+                self.pendingQuits.removeValue(forKey: pid)
+                self.finalZeroConfirmations.removeValue(forKey: pid)
+                self.quitGenerations[pid, default: 0] += 1
+            }
+        }
+    }
+
     private func checkInitialWindows(pid: pid_t, retries: Int = 2) {
         // Give the app a bit of time to settle AX tree
         queue.asyncAfter(deadline: .now() + 0.2) { [weak self] in
             guard let self = self else { return }
+            guard let app = NSRunningApplication(processIdentifier: pid), AppControlPermission.canControl(app) else {
+                self.cancelUncertainQuit(pid: pid, accessDenied: true)
+                return
+            }
             let start = Date()
             let axApp = AXUIElementCreateApplication(pid)
             var windows: CFTypeRef?
-            _ = AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &windows)
-            
-            let list = windows as? [AXUIElement] ?? []
-            let validWindows = list.filter { window in
-                var subrole: CFTypeRef?
-                AXUIElementCopyAttributeValue(window, kAXSubroleAttribute as CFString, &subrole)
-                let sub = subrole as? String ?? ""
-                return sub != kAXSheetSubrole && sub != kAXDrawerSubrole
+            let result = AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &windows)
+            let count = AXWindowCountSafety.confirmedCount(result: result, windows: windows as? [AXUIElement], isCounted: self.isCountedWindow)
+            if result == .apiDisabled {
+                self.cancelUncertainQuit(pid: pid, accessDenied: true)
+                return
             }
-
-            if !validWindows.isEmpty {
+            if let count, count > 0 {
                 DispatchQueue.main.async {
+                    guard self.observers[pid] != nil, AppControlPermission.canControl(app) else { return }
                     self.armedPids.insert(pid)
                 }
             } else if retries > 0 {
@@ -591,11 +639,21 @@ class WindowWatcher {
         }
     }
 
+    private func isCountedWindow(_ window: AXUIElement) -> Bool {
+        var subrole: CFTypeRef?
+        let result = AXUIElementCopyAttributeValue(window, kAXSubroleAttribute as CFString, &subrole)
+        // A missing/denied subrole must not be interpreted as a non-window.
+        guard result == .success, let role = subrole as? String else { return true }
+        return role != kAXSheetSubrole && role != kAXDrawerSubrole
+    }
+
     // MARK: - Window Closed Event Handler
 
     private func handleAXNotification(element: AXUIElement, notification: String, pid: pid_t) {
-        guard let app = NSRunningApplication(processIdentifier: pid) else { 
-            return 
+        guard observers[pid] != nil, let app = NSRunningApplication(processIdentifier: pid) else { return }
+        guard AppControlPermission.canControl(app) else {
+            stopWatchingUnavailableApp(pid: pid)
+            return
         }
 
         mutatePerformance(for: app) { $0.notificationCount += 1 }
@@ -656,7 +714,12 @@ class WindowWatcher {
         let pid = app.processIdentifier
         let appName = app.localizedName ?? "Unknown"
         
-        guard !app.isTerminated else { return }
+        guard !app.isTerminated, observers[pid] != nil else { return }
+        guard AppControlPermission.canControl(app) else {
+            stopWatchingUnavailableApp(pid: pid)
+            return
+        }
+        let checkGeneration = quitGenerations[pid] ?? 0
         
         // Safety: Do not quit applications that are hidden (Cmd+H)
         if app.isHidden {
@@ -688,6 +751,10 @@ class WindowWatcher {
         queue.async { [weak self] in
             autoreleasepool {
                 guard let self = self else { return }
+                guard AppControlPermission.canControl(app) else {
+                    self.cancelUncertainQuit(pid: pid, accessDenied: true)
+                    return
+                }
                 let start = Date()
                 
                 // Get window list using Accessibility API
@@ -695,18 +762,11 @@ class WindowWatcher {
                 var windowsRef: CFTypeRef?
                 let err = AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &windowsRef)
 
-            var windowCount = 0
-            if err == .success, let windows = windowsRef as? [AXUIElement] {
-                windowCount = windows.filter { window in
-                    var subrole: CFTypeRef?
-                    AXUIElementCopyAttributeValue(window, kAXSubroleAttribute as CFString, &subrole)
-                    let sub = subrole as? String ?? ""
-                    return sub != kAXSheetSubrole && sub != kAXDrawerSubrole
-                }.count
-            } else if err != .success && err != .noValue {
-                Settings.shared.log("Warning - Failed to get windows for \(appName): \(err.rawValue)")
+            guard let windowCount = AXWindowCountSafety.confirmedCount(result: err, windows: windowsRef as? [AXUIElement], isCounted: self.isCountedWindow) else {
+                Settings.shared.log("Warning - Window list unavailable for \(appName): \(err.rawValue); not quitting")
                 self.recordDuration(Date().timeIntervalSince(start), for: app, metricPath: \AppPerformanceStats.axWindowChecks)
-                return // Safety: don't quit if we can't be sure
+                self.cancelUncertainQuit(pid: pid, accessDenied: err == .apiDisabled)
+                return
             }
 
             self.recordDuration(Date().timeIntervalSince(start), for: app, metricPath: \AppPerformanceStats.axWindowChecks)
@@ -729,6 +789,14 @@ class WindowWatcher {
 
             // Final check on Main Thread to schedule termination
             DispatchQueue.main.async {
+                guard self.observers[pid] != nil,
+                      self.armedPids.contains(pid),
+                      (self.quitGenerations[pid] ?? 0) == checkGeneration,
+                      !app.isHidden, !app.isTerminated else { return }
+                guard AppControlPermission.canControl(app) else {
+                    self.stopWatchingUnavailableApp(pid: pid)
+                    return
+                }
                 if self.pendingQuits[pid] != nil {
                     return
                 }
@@ -782,6 +850,10 @@ class WindowWatcher {
             return
         }
 
+        guard AppControlPermission.canControl(app) else {
+            stopWatchingUnavailableApp(pid: pid)
+            return
+        }
         // Final window count check
         queue.async {
             autoreleasepool {
@@ -806,27 +878,21 @@ class WindowWatcher {
                     return
                 }
 
+                guard AppControlPermission.canControl(app) else {
+                    self.cancelUncertainQuit(pid: pid, accessDenied: true)
+                    return
+                }
                 let axStart = Date()
                 let axApp = AXUIElementCreateApplication(pid)
                 var windows: CFTypeRef?
                 let res = AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &windows)
                 
-                if res != .success && res != .noValue {
-                    Settings.shared.log("Final check failed to get windows for \(appName). Aborting termination.")
+                guard let count = AXWindowCountSafety.confirmedCount(result: res, windows: windows as? [AXUIElement], isCounted: self.isCountedWindow) else {
+                    Settings.shared.log("Final check failed to get a confirmed window list for \(appName). Aborting termination.")
                     self.recordDuration(Date().timeIntervalSince(axStart), for: app, metricPath: \AppPerformanceStats.axWindowChecks)
-                    DispatchQueue.main.async {
-                        self.pendingQuits.removeValue(forKey: pid)
-                    }
+                    self.cancelUncertainQuit(pid: pid, accessDenied: res == .apiDisabled)
                     return
                 }
-
-                let foundWindows = windows as? [AXUIElement] ?? []
-                let count = foundWindows.filter { win in
-                    var sub: CFTypeRef?
-                    AXUIElementCopyAttributeValue(win, kAXSubroleAttribute as CFString, &sub)
-                    let s = sub as? String ?? ""
-                    return s != kAXSheetSubrole && s != kAXDrawerSubrole
-                }.count
                 self.recordDuration(Date().timeIntervalSince(axStart), for: app, metricPath: \AppPerformanceStats.axWindowChecks)
                 
                 if count == 0 {
@@ -839,12 +905,24 @@ class WindowWatcher {
                             self.finalZeroConfirmations.removeValue(forKey: pid)
                             self.periodicCheckCooldowns[pid] = Date().addingTimeInterval(60)
                             self.pendingQuits.removeValue(forKey: pid)
+                            QuittyAnalytics.trackOncePerDay(.auto_quit_safety_cancelled)
                         }
                         return
                     }
 
                     self.recordDuration(Date().timeIntervalSince(cgStart), for: app, metricPath: \AppPerformanceStats.cgWindowChecks)
                     DispatchQueue.main.async {
+                        guard self.observers[pid] != nil, self.armedPids.contains(pid),
+                              (generation < 0 || (self.quitGenerations[pid] ?? 0) == generation),
+                              !app.isTerminated, !app.isHidden else {
+                            self.pendingQuits.removeValue(forKey: pid)
+                            self.finalZeroConfirmations.removeValue(forKey: pid)
+                            return
+                        }
+                        guard AppControlPermission.canControl(app) else {
+                            self.stopWatchingUnavailableApp(pid: pid)
+                            return
+                        }
                         let nextConfirmation = (self.finalZeroConfirmations[pid] ?? 0) + 1
                         self.finalZeroConfirmations[pid] = nextConfirmation
                         self.periodicCheckCooldowns.removeValue(forKey: pid)
@@ -882,7 +960,22 @@ class WindowWatcher {
                             bundlePath: app.bundleURL?.path
                         )
 
-                        app.terminate()
+                        let telemetryEnabled = QuittyAnalytics.isEnabled
+                        let request = UUID()
+                        if telemetryEnabled { self.pendingAutoQuitTelemetry[pid] = request }
+                        if app.terminate() {
+                            QuittyAnalytics.track(.auto_quit_request_accepted)
+                            if telemetryEnabled {
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in
+                                    guard let self, self.pendingAutoQuitTelemetry[pid] == request else { return }
+                                    self.pendingAutoQuitTelemetry.removeValue(forKey: pid)
+                                    QuittyAnalytics.trackOncePerDay(.auto_quit_unconfirmed)
+                                }
+                            }
+                        } else {
+                            self.pendingAutoQuitTelemetry.removeValue(forKey: pid)
+                            QuittyAnalytics.track(.auto_quit_request_rejected)
+                        }
                         self.pendingQuits.removeValue(forKey: pid)
                     }
                 } else {
@@ -957,7 +1050,7 @@ class WindowWatcher {
             
             if !trimmedName.isEmpty {
                 if !isOnScreen {
-                    Settings.shared.log("   -> [isActualWindowPresent] Found named window for \(pid) on another Space: \(trimmedName)")
+                    Settings.shared.log("   -> [isActualWindowPresent] Found named window for \(pid) on another Space")
                 }
                 return true
             }

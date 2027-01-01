@@ -150,6 +150,16 @@ struct SettingsView: View {
                 }
                 .tag(4)
         }
+        .onChange(of: selectedTab) { tab in
+            switch tab {
+            case 0: QuittyAnalytics.track(.settings_general_opened)
+            case 1: QuittyAnalytics.track(.settings_apps_opened)
+            case 2: QuittyAnalytics.track(.settings_history_opened)
+            case 3: QuittyAnalytics.track(.settings_data_opened)
+            case 4: QuittyAnalytics.track(.settings_about_opened)
+            default: break
+            }
+        }
         // Force redraw on language change AND force a wide layout to prevent collapse
         .id(settings.appLanguage)
         .frame(minWidth: 650, maxWidth: .infinity, minHeight: 500, maxHeight: .infinity)
@@ -228,19 +238,49 @@ struct GeneralSettingsView: View {
         }
 
         Section {
-            HStack {
-                Text(settings.localizedString("accessibility_access"))
-                Spacer()
-                HStack(spacing: 4) {
-                    Circle()
-                        .fill(settings.isAccessibilityAuthorized ? Color.green : Color.red)
-                        .frame(width: 8, height: 8)
-                    Text(settings.localizedString(settings.isAccessibilityAuthorized ? "status_authorized" : "status_unauthorized"))
+            if #available(macOS 27.3, *) {
+                HStack {
+                    Text(settings.localizedString("app_control_access"))
+                    Spacer()
+                    switch settings.appControlScope {
+                    case .allApps:
+                        Label(settings.localizedString("access_all_apps"), systemImage: "checkmark.circle.fill")
+                            .foregroundColor(.green)
+                    case .selectedApps:
+                        Label(settings.localizedString("access_selected_apps"), systemImage: "checkmark.circle")
+                            .foregroundColor(.secondary)
+                    case .none:
+                        Label(settings.localizedString("status_unauthorized"), systemImage: "exclamationmark.circle")
+                            .foregroundColor(.secondary)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Button(settings.localizedString("btn_open_settings")) {
+                        AppDelegate.openAccessibilitySettings()
+                    }
+                    Text(settings.accessibilityGuidance)
+                        .font(.caption)
                         .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 4)
+            } else {
+                HStack {
+                    Text(settings.localizedString("accessibility_access"))
+                    Spacer()
+                    HStack(spacing: 4) {
+                        Circle()
+                            .fill(settings.isAccessibilityAuthorized ? Color.green : Color.red)
+                            .frame(width: 8, height: 8)
+                        Text(settings.localizedString(settings.isAccessibilityAuthorized ? "status_authorized" : "status_unauthorized"))
+                            .foregroundColor(.secondary)
+                    }
                 }
             }
 
-            if !settings.isAccessibilityAuthorized {
+            if #available(macOS 27.3, *) {
+                // Modern guidance is always shown above, even for full access.
+            } else if !settings.isAccessibilityAuthorized {
                 VStack(alignment: .leading, spacing: 8) {
                     Button(settings.localizedString("btn_open_settings")) {
                         AppDelegate.openAccessibilitySettings()
@@ -747,6 +787,7 @@ struct DataSettingsView: View {
 
                 Button(settings.localizedString("btn_clear_logs")) {
                     settings.logs.removeAll()
+                    QuittyAnalytics.track(.logs_cleared)
                 }
                 .buttonStyle(.borderless)
                 .font(.caption)
@@ -770,7 +811,10 @@ struct DataSettingsView: View {
         
         if savePanel.runModal() == .OK, let url = savePanel.url {
             let logContent = settings.exportedLogsText
-            try? logContent.write(to: url, atomically: true, encoding: .utf8)
+            do {
+                try logContent.write(to: url, atomically: true, encoding: .utf8)
+                QuittyAnalytics.track(.logs_exported)
+            } catch { QuittyAnalytics.track(.logs_export_failed) }
         }
     }
 }
@@ -817,9 +861,14 @@ private struct SyncBackupSectionView: View {
         savePanel.nameFieldStringValue = "quitty_settings.json"
 
         if savePanel.runModal() == .OK, let url = savePanel.url {
-            if let data = settings.exportToJSON() {
-                try? data.write(to: url)
-            }
+            do {
+                guard let data = settings.exportToJSON() else {
+                    QuittyAnalytics.track(.settings_export_failed)
+                    return
+                }
+                try data.write(to: url)
+                QuittyAnalytics.track(.settings_exported)
+            } catch { QuittyAnalytics.track(.settings_export_failed) }
         }
     }
 
@@ -835,8 +884,10 @@ private struct SyncBackupSectionView: View {
         openPanel.allowsMultipleSelection = false
 
         if openPanel.runModal() == .OK, let url = openPanel.url {
-            if let data = try? Data(contentsOf: url) {
-                _ = settings.importFromJSON(data: data)
+            if let data = try? Data(contentsOf: url), settings.importFromJSON(data: data) {
+                QuittyAnalytics.track(.settings_imported)
+            } else {
+                QuittyAnalytics.track(.settings_import_failed)
             }
         }
     }
@@ -865,6 +916,7 @@ struct HistorySettingsView: View {
                 if !feedback.history.isEmpty {
                     Button(settings.localizedString("btn_clear_history")) {
                         feedback.history.removeAll()
+                        QuittyAnalytics.track(.history_cleared)
                     }
                     .font(.caption)
                     .buttonStyle(.borderless)

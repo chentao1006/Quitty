@@ -3,6 +3,16 @@
 # Stop on error
 set -e
 
+# Preserve chosen user per-app or full app-control permissions by default.
+# Only use --reset-accessibility for a deliberate permission-onboarding test.
+RESET_ACCESSIBILITY=false
+if [ "${1:-}" = "--reset-accessibility" ]; then
+    RESET_ACCESSIBILITY=true
+elif [ "$#" -gt 0 ]; then
+    echo "Usage: $0 [--reset-accessibility]" >&2
+    exit 2
+fi
+
 # Project root directory
 PROJECT_ROOT="."
 BUILD_DIR="${PROJECT_ROOT}/build"
@@ -20,7 +30,9 @@ if [ -d "${BUILD_DIR}" ]; then
     # rm -rf "${BUILD_DIR}"
 fi
 
-# 2. Run compilation
+# 2. Run permission safety regression and compilation
+echo "🧪 Testing app-control permission safety..."
+python3 scripts/test-permission-safety.py
 echo "🏗️ Compiling Release version..."
 xcodebuild -project "${PROJECT_ROOT}/Quitty.xcodeproj" \
            -scheme "Quitty" \
@@ -65,9 +77,11 @@ if [ -d "${INSTALL_PATH}" ]; then
     rm -rf "${INSTALL_PATH}"
 fi
 
-# Reset accessibility permissions if needed
-echo "🔐 Resetting Accessibility permissions..."
-tccutil reset Accessibility "${BUNDLE_ID}" || true
+# Do not revoke existing grants during a normal development install.
+if [ "${RESET_ACCESSIBILITY}" = "true" ]; then
+    echo "🔐 Resetting Accessibility permissions (explicit onboarding test)..."
+    tccutil reset Accessibility "${BUNDLE_ID}" || true
+fi
 
 cp -R "${BUILT_APP_PATH}" "${INSTALL_PATH}"
 

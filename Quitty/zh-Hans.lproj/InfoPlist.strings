@@ -1,4 +1,3 @@
 "CFBundleDisplayName" = "静隐";
 "CFBundleName" = "静隐";
-"NSAccessibilityUsageDescription" = "“静隐”需要辅助功能权限来监测窗口关闭事件。";
-"NSAppleEventsUsageDescription" = "“静隐”需要在窗口关闭时向应用发送退出指令。";
+"NSAccessibilityUsageDescription" = "静隐仅检测 macOS 已授权且符合自动退出规则的 App 窗口状态。";

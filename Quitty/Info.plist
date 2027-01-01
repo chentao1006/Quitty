@@ -27,9 +27,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAccessibilityUsageDescription</key>
-	<string>Quitty needs Accessibility access to monitor window close events across all running applications.</string>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>Quitty needs to send quit events to applications when their last window is closed.</string>
+	<string>Quitty monitors the window states of apps covered by your automation rules and macOS authorization to quit them when their last window closes.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>SUFeedURL</key>

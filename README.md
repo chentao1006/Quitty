@@ -75,11 +75,12 @@ RUN_BREW_AUDIT=1 ./release-to-brew.sh dist/Quitty.dmg 1.2.3
 
 ## 📖 Usage & Setup
 
-### 1. Accessibility Permissions
-Quitty requires **Accessibility Permissions** to monitor window events across other applications.
--   Upon first launch, Quitty will prompt you to grant access.
--   Go to `System Settings > Privacy & Security > Accessibility` and ensure Quitty is enabled.
--   If the engine doesn't start, use the **Run Diagnostic** button in the Troubleshooting tab.
+### 1. App-control permission
+Quitty needs permission to observe other apps' window events. On macOS 27.3 or later, add Quitty in **System Settings → Privacy & Security → System & App Protection Override**.
+- Choose individual apps for limited authorization (allow them at any time if you want unattended automation). Quitty leaves other apps alone.
+- To automatically manage every eligible app, including future installations, macOS requires a broader all-app grant. This also permits actions beyond Quitty's own needs. Review the system warnings and decide whether this scope is appropriate for you.
+- On earlier macOS versions, enable Quitty under **Accessibility** instead. No separate full disk, photos, browser, screen recording or keyboard permission is required.
+- You can adjust permissions at any time; Quitty skips inaccessible apps and never interprets an unavailable window list as zero. See [Apple's guidance](https://support.apple.com/en-us/149699).
 
 ### 2. Configuration
 Open the Settings window from the menu bar icon (the "X" icon).
@@ -107,9 +108,9 @@ Unlike some tools that rely on high-level frameworks which broke in recent macOS
 
 ## 🛡 Privacy
 
-Quitty includes lightweight anonymous usage analytics using the Aptabase SDK to help improve the app. This feature collects basic events like app launches and successful auto-quits. In updated official builds, these events are sent over HTTPS to the developer-operated AppStats service at `appstats.ct106.cc`; older builds continue to use Aptabase.
+Quitty includes lightweight anonymous usage analytics using the Aptabase SDK to help improve the app. This feature collects content-free product events, including launches, daily activity, permissions, feature and settings actions, auto-quit requests and outcomes, backup operations and feedback. It never includes application names, bundle IDs, process identifiers, file paths, window titles, log contents or raw errors. In updated official builds, these events are sent over HTTPS to the developer-operated AppStats service at `appstats.ct106.cc`; older builds continue to use Aptabase.
 - **No personally identifiable information (PII)** is collected.
-- You can **opt-out at any time** by unchecking "Share anonymous usage data..." in `Settings > General`.
+- You can **opt-out at any time** by unchecking "Share anonymous usage data..." in `Settings > About`.
 
 ## 📝 Notes
 

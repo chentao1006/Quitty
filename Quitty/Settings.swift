@@ -7,7 +7,6 @@
 import SwiftUI
 import ServiceManagement
 import Cocoa
-import Aptabase
 
 struct WatcherDiagnosticRow: Identifiable {
     let id: String
@@ -40,6 +39,48 @@ struct LogEntry: Identifiable {
 
     var line: String {
         "[\(timestamp)] \(message)"
+    }
+}
+
+/// Uses only public Accessibility APIs. macOS 27.3 can authorize individual
+/// target apps, and AXIsProcessTrusted() alone no longer means all-app access.
+/// Never cache a user's authorization: the OS may change it at any moment.
+enum AppControlPermission {
+    enum Scope { case none, selectedApps, allApps }
+
+    static var scope: Scope {
+        if #available(macOS 27.3, *) {
+            if canControlAllApps { return .allApps }
+            return AXIsProcessTrusted() ? .selectedApps : .none
+        }
+        return AXIsProcessTrusted() ? .allApps : .none
+    }
+
+    private static var canControlAllApps: Bool {
+        if #available(macOS 27.3, *) {
+            return check(target: kAXTrustedCheckTargetAllApplications as String)
+        }
+        return AXIsProcessTrusted()
+    }
+
+    static func canControl(_ app: NSRunningApplication) -> Bool {
+        if #available(macOS 27.3, *) {
+            guard let bundleID = app.bundleIdentifier, !bundleID.isEmpty else {
+                // Without an identity, we cannot infer a scoped grant.
+                return canControlAllApps
+            }
+            return check(target: bundleID)
+        }
+        return AXIsProcessTrusted()
+    }
+
+    @available(macOS 27.3, *)
+    private static func check(target: String) -> Bool {
+        let targetKey = kAXTrustedCheckOptionTargetBundleIdentifier as String
+        let promptKey = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+        // Advisory check only, with explicit false to avoid a system dialog for
+        // every background app. The following AX calls must still succeed.
+        return AXIsProcessTrustedWithOptions([targetKey: target, promptKey: false] as CFDictionary)
     }
 }
 
@@ -318,8 +359,10 @@ class Settings: ObservableObject {
         get { defaults.object(forKey: Key.launchHidden.rawValue) as? Bool ?? false }
         set { 
             objectWillChange.send()
+            let previous = launchHidden
             defaults.set(newValue, forKey: Key.launchHidden.rawValue)
             pushToICloud(.launchHidden, newValue)
+            if previous != newValue { QuittyAnalytics.track(newValue ? .launch_hidden_enabled : .launch_hidden_disabled) }
         }
     }
 
@@ -327,8 +370,10 @@ class Settings: ObservableObject {
         get { defaults.object(forKey: Key.menubarIconEnabled.rawValue) as? Bool ?? true }
         set { 
             objectWillChange.send()
+            let previous = menubarIconEnabled
             defaults.set(newValue, forKey: Key.menubarIconEnabled.rawValue)
             pushToICloud(.menubarIconEnabled, newValue)
+            if previous != newValue { QuittyAnalytics.track(newValue ? .menu_bar_enabled : .menu_bar_disabled) }
         }
     }
 
@@ -336,12 +381,10 @@ class Settings: ObservableObject {
         get { defaults.string(forKey: Key.excludeBehaviour.rawValue) ?? "includeApps" }
         set { 
             objectWillChange.send()
+            let previous = excludeBehaviour
             defaults.set(newValue, forKey: Key.excludeBehaviour.rawValue)
             pushToICloud(.excludeBehaviour, newValue)
-            if isAnalyticsEnabled {
-                Aptabase.shared.trackEvent("settings_changed", with: ["mode": newValue])
-                Aptabase.shared.flush()
-            }
+            if previous != newValue { QuittyAnalytics.trackFilterMode(newValue) }
         }
     }
 
@@ -349,8 +392,12 @@ class Settings: ObservableObject {
         get { defaults.stringArray(forKey: Key.excludedApps.rawValue) ?? [] }
         set { 
             objectWillChange.send()
+            let previous = Set(excludedApps)
             defaults.set(newValue, forKey: Key.excludedApps.rawValue)
             pushToICloud(.excludedApps, newValue)
+            let updated = Set(newValue)
+            if !updated.subtracting(previous).isEmpty { QuittyAnalytics.track(.app_list_added) }
+            if !previous.subtracting(updated).isEmpty { QuittyAnalytics.track(.app_list_removed) }
         }
     }
 
@@ -358,8 +405,10 @@ class Settings: ObservableObject {
         get { defaults.string(forKey: Key.appLanguage.rawValue) ?? "system" }
         set { 
             objectWillChange.send()
+            let previous = appLanguage
             defaults.set(newValue, forKey: Key.appLanguage.rawValue)
             pushToICloud(.appLanguage, newValue)
+            if previous != newValue { QuittyAnalytics.track(.language_changed) }
         }
     }
 
@@ -367,7 +416,9 @@ class Settings: ObservableObject {
         get { defaults.bool(forKey: Key.iCloudSyncEnabled.rawValue) }
         set {
             objectWillChange.send()
+            let previous = iCloudSyncEnabled
             defaults.set(newValue, forKey: Key.iCloudSyncEnabled.rawValue)
+            if previous != newValue { QuittyAnalytics.track(newValue ? .icloud_sync_enabled : .icloud_sync_disabled) }
             if newValue {
                 // Pull what other devices already synced before pushing, otherwise a newly joined
                 // device would overwrite the cloud (and every other device) with its own empty list.
@@ -382,13 +433,11 @@ class Settings: ObservableObject {
         get { Self.clampQuitDelay(defaults.object(forKey: Key.quitDelaySeconds.rawValue) as? Int ?? 10) }
         set {
             objectWillChange.send()
+            let previous = quitDelaySeconds
             let clamped = Self.clampQuitDelay(newValue)
             defaults.set(clamped, forKey: Key.quitDelaySeconds.rawValue)
             pushToICloud(.quitDelaySeconds, clamped)
-            if isAnalyticsEnabled {
-                Aptabase.shared.trackEvent("settings_changed", with: ["quit_delay": String(clamped)])
-                Aptabase.shared.flush()
-            }
+            if previous != clamped { QuittyAnalytics.trackQuitDelay(clamped) }
         }
     }
 
@@ -406,21 +455,22 @@ class Settings: ObservableObject {
         get { defaults.object(forKey: Key.launchAtLogin.rawValue) as? Bool ?? false }
         set {
             objectWillChange.send()
+            let previous = launchAtLogin
             defaults.set(newValue, forKey: Key.launchAtLogin.rawValue)
-            updateLaunchAtLogin(enabled: newValue)
+            updateLaunchAtLogin(enabled: newValue, changed: previous != newValue)
         }
     }
 
     var accessibilityGuidance: String {
         if #available(macOS 27.3, *) {
-            return localizedString("permission_override_steps")
+            return localizedString("permission_app_control_steps")
         }
         return localizedString("alert_perm_msg")
     }
 
-    var isAccessibilityAuthorized: Bool {
-        AXIsProcessTrusted()
-    }
+    var appControlScope: AppControlPermission.Scope { AppControlPermission.scope }
+
+    var isAccessibilityAuthorized: Bool { appControlScope != .none }
 
     private static func clampQuitDelay(_ value: Int) -> Int {
         min(60, max(0, value))
@@ -428,7 +478,7 @@ class Settings: ObservableObject {
 
     // MARK: - Launch At Login
 
-    private func updateLaunchAtLogin(enabled: Bool) {
+    private func updateLaunchAtLogin(enabled: Bool, changed: Bool) {
         if #available(macOS 13.0, *) {
             do {
                 if enabled {
@@ -436,7 +486,9 @@ class Settings: ObservableObject {
                 } else {
                     try SMAppService.mainApp.unregister()
                 }
+                if changed { QuittyAnalytics.track(enabled ? .launch_at_login_enabled : .launch_at_login_disabled) }
             } catch {
+                QuittyAnalytics.track(.launch_at_login_failed)
                 print("LaunchAtLogin error: \(error)")
             }
         }

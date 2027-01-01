@@ -1,4 +1,3 @@
 "CFBundleDisplayName" = "Quitty";
 "CFBundleName" = "Quitty";
-"NSAccessibilityUsageDescription" = "Quitty needs Accessibility access to monitor window close events across all running applications.";
-"NSAppleEventsUsageDescription" = "Quitty needs to send quit events to applications when their last window is closed.";
+"NSAccessibilityUsageDescription" = "Quitty uses window status only for apps authorized by macOS and covered by your automatic-quit rules.";

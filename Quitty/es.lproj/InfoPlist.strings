@@ -1,4 +1,3 @@
 "CFBundleDisplayName" = "Quitty";
 "CFBundleName" = "Quitty";
-"NSAccessibilityUsageDescription" = "Quitty necesita acceso de accesibilidad para supervisar el cierre de ventanas de todas las apps en ejecución.";
-"NSAppleEventsUsageDescription" = "Quitty necesita enviar eventos de salida a las apps cuando se cierra su última ventana.";
+"NSAccessibilityUsageDescription" = "Quitty solo comprueba las ventanas de las apps autorizadas por macOS y cubiertas por tus reglas.";

@@ -6,7 +6,6 @@
 
 import Cocoa
 import Combine
-import Aptabase
 
 // MARK: - Data Models
 
@@ -147,10 +146,9 @@ class FeedbackEngine: ObservableObject {
                 let bounds = w[kCGWindowBounds as String] as? [String: Any]
                 let width  = bounds?["Width"] as? CGFloat ?? 0
                 let height = bounds?["Height"] as? CGFloat ?? 0
-                let name   = (w[kCGWindowName as String] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 let onScreen = w[kCGWindowIsOnscreen as String] as? Bool ?? false
                 return WindowSnapshot(width: width, height: height, layer: layer,
-                                      isOnScreen: onScreen, alpha: alpha, name: name)
+                                      isOnScreen: onScreen, alpha: alpha, name: "")
             }
         }
     }
@@ -167,9 +165,7 @@ class FeedbackEngine: ObservableObject {
         let logMsg = String(format: Settings.shared.localizedString("log_feedback_false_quit"), record.appName)
         Settings.shared.log(logMsg)
         
-        if Settings.shared.isAnalyticsEnabled {
-            Aptabase.shared.trackEvent("feedback_reported", with: ["type": "false_quit"])
-        }
+        QuittyAnalytics.trackFeedback(.false_quit)
         
         objectWillChange.send()
     }
@@ -196,9 +192,7 @@ class FeedbackEngine: ObservableObject {
             let logMsg = String(format: Settings.shared.localizedString("log_feedback_false_quit_no_history"), appName)
             Settings.shared.log(logMsg)
             
-            if Settings.shared.isAnalyticsEnabled {
-                Aptabase.shared.trackEvent("feedback_reported", with: ["type": "false_quit"])
-            }
+            QuittyAnalytics.trackFeedback(.false_quit)
             
             objectWillChange.send()
         }
@@ -264,9 +258,7 @@ class FeedbackEngine: ObservableObject {
         let logMsg = String(format: Settings.shared.localizedString("log_feedback_cant_quit"), appName, snapshots.count)
         Settings.shared.log(logMsg)
         
-        if Settings.shared.isAnalyticsEnabled {
-            Aptabase.shared.trackEvent("feedback_reported", with: ["type": "cant_quit"])
-        }
+        QuittyAnalytics.trackFeedback(.cant_quit)
         
         DispatchQueue.main.async { self.objectWillChange.send() }
     }
@@ -295,9 +287,7 @@ class FeedbackEngine: ObservableObject {
             
             Settings.shared.log("Feedback [\(type.rawValue)] undone for \(bundleID).")
             
-            if Settings.shared.isAnalyticsEnabled {
-                Aptabase.shared.trackEvent("feedback_undone")
-            }
+            QuittyAnalytics.track(.feedback_undone)
             
             DispatchQueue.main.async { self.objectWillChange.send() }
         }
@@ -335,9 +325,7 @@ class FeedbackEngine: ObservableObject {
         
         Settings.shared.log("Feedback record \(recordID) undone.")
         
-        if Settings.shared.isAnalyticsEnabled {
-            Aptabase.shared.trackEvent("feedback_undone")
-        }
+        QuittyAnalytics.track(.feedback_undone)
         
         objectWillChange.send()
     }

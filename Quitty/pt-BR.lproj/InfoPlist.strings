@@ -1,4 +1,3 @@
 "CFBundleDisplayName" = "Quitty";
 "CFBundleName" = "Quitty";
-"NSAccessibilityUsageDescription" = "O Quitty precisa de acesso de Acessibilidade para monitorar o fechamento de janelas em todos os apps em execução.";
-"NSAppleEventsUsageDescription" = "O Quitty precisa enviar eventos de encerramento aos apps quando a última janela é fechada.";
+"NSAccessibilityUsageDescription" = "O Quitty verifica apenas as janelas de apps autorizados pelo macOS e incluídos em suas regras.";

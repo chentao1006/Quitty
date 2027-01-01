@@ -1,4 +1,3 @@
 "CFBundleDisplayName" = "Quitty";
 "CFBundleName" = "Quitty";
-"NSAccessibilityUsageDescription" = "Quittyが実行中のすべてのアプリのウインドウ終了イベントを監視するには、アクセシビリティアクセスが必要です。";
-"NSAppleEventsUsageDescription" = "Quittyが最後のウインドウを閉じたアプリに終了イベントを送信するには、アクセスが必要です。";
+"NSAccessibilityUsageDescription" = "Quitty は macOS で許可され、自動終了ルールに一致するアプリのウインドウ状態のみ確認します。";
